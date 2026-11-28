@@ -619,7 +619,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
   const displayEmail = user.email || "NEXORA creator";
   const promptReady = prompt.trim().length >= 3;
-  const providersReady = config.models.some((m) => m.ready);
+  const providersReady = modelsForKind.length > 0;
   const visibleJobs = activeJob
     ? [activeJob, ...jobs.filter((job) => job.id !== activeJob.id)]
     : jobs;
@@ -1169,7 +1169,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                   QwenCloud media key and matching regional endpoints in Render. NEXORA will not
                   display sample media or pretend a generation succeeded.
                 </p>
-              )}            </form>)}
+              )}\n            </form>)}
 
             {/* ============================= preview column ============================ */}
             {view === "create" && (<div className="min-w-0 space-y-8">
