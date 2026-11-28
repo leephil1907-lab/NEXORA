@@ -105,7 +105,7 @@ export const qwenImageProvider: GenerationProvider = {
       if (!url) return { providerJobId, status: "failed", error: "Qwen Image completed without returning an image URL." };
       return { providerJobId, status: "succeeded", outputUrl: url };
     }
-    if (state === "FAILED" || state === "CANCELED") {
+    if (state === "FAILED" || state === "CANCELED" || state === "UNKNOWN") {
       return { providerJobId, status: "failed", error: output.message || output.code || "Qwen Image generation failed." };
     }
     return { providerJobId, status: "processing" };
