@@ -2,7 +2,8 @@
  * Hosted chat engine. Grok 4.7 is primary; optional Omega and Venice fallbacks
  * are used only when configured. Gemini is intentionally excluded from chat.
  */
-import { grokConfigured, grokResponsesComplete } from "@/lib/providers/grok";\nimport { qwenChatConfigured, qwenResponsesComplete } from "@/lib/providers/qwen-chat";
+import { grokConfigured, grokResponsesComplete } from "@/lib/providers/grok";
+import { qwenChatConfigured, qwenResponsesComplete } from "@/lib/providers/qwen-chat";
 import { omegaChatComplete, omegaConfigured } from "@/lib/providers/omega";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
