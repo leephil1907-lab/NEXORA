@@ -23,14 +23,32 @@ services:
         sync: false
       - key: NEXORA_GROK_API_KEY
         sync: false
+      - key: NEXORA_GROK_BASE_URL
+        value: https://router-link.world3.ai/api/v1
+      - key: NEXORA_GROK_MODEL
+        value: grok-4.7
+      - key: NEXORA_GROK_REASONING_EFFORT
+        value: high
+      - key: NEXORA_QWEN_BASE_URL
+        value: https://router-link.world3.ai/api/v1
+      - key: NEXORA_QWEN_MODEL
+        value: qwen4-max
+      - key: NEXORA_QWEN_REASONING_EFFORT
+        value: high
       - key: NEXORA_QWEN_API_KEY
         sync: false
       - key: DASHSCOPE_API_KEY
         sync: false
       - key: NEXORA_QWEN_IMAGE_API_KEY
         sync: false
+      - key: NEXORA_QWEN_IMAGE_BASE_URL
+        value: https://ap-southeast-1.maas.qwencloudapi.com/api/v1
+      - key: NEXORA_QWEN_IMAGE_COMPATIBLE_BASE_URL
+        value: https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1
       - key: NEXORA_WAN_API_KEY
         sync: false
+      - key: NEXORA_WAN_BASE_URL
+        value: https://ap-southeast-1.maas.qwencloudapi.com/api/v1
       - key: OMEGA_API_KEY
         sync: false
       - key: VENICE_API_KEY
