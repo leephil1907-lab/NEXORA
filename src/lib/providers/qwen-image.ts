@@ -1,8 +1,10 @@
 import type { GenerationProvider, ModelEntry, ProviderJob, StartJobArgs } from "./types";
 import { ProviderNotConfiguredError } from "./types";
 
-const BASE = "https://ap-southeast-1.maas.qwencloudapi.com";
-function base() { return (process.env.NEXORA_QWEN_IMAGE_BASE_URL || BASE).replace(/\/$/, ""); }
+const API_ROOT = "https://ap-southeast-1.maas.qwencloudapi.com/api/v1";
+const COMPAT_ROOT = "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1";
+function apiRoot() { return (process.env.NEXORA_QWEN_IMAGE_BASE_URL || API_ROOT).replace(/\/$/, ""); }
+function compatRoot() { return (process.env.NEXORA_QWEN_IMAGE_COMPATIBLE_BASE_URL || COMPAT_ROOT).replace(/\/$/, ""); }
 function key() { return process.env.NEXORA_QWEN_IMAGE_API_KEY || process.env.DASHSCOPE_API_KEY || ""; }
 export function qwenImageConfigured() { return Boolean(key()); }
 
@@ -16,9 +18,9 @@ function sizeFor(ratio: string, high: boolean) {
     "21:9": [high ? 1792 : 1344, high ? 768 : 576],
   };
   const [w, h] = sizes[ratio] || sizes["1:1"];
-  return `${w}x${h}`;
+  return `${w}*${h}`;
 }
-async function parseResponse(response: Response) {
+async function parseResponse(response: Response): Promise<any> {
   const raw = await response.text();
   let body: any;
   try { body = JSON.parse(raw); } catch { throw new Error(`Qwen Image returned invalid JSON (HTTP ${response.status}).`); }
@@ -35,11 +37,9 @@ export const qwenImageProvider: GenerationProvider = {
     const apiKey = key();
     if (!apiKey) throw new ProviderNotConfiguredError("qwen-image");
 
-    // Qwen's async task API is the durable path for text-to-image.
-    // Its documented async request accepts text prompts; reference-image editing
-    // uses the documented OpenAI Images-compatible synchronous endpoint.
+    // Async Qwen Image task API is used for text-to-image.
     if (!args.imageUrl) {
-      const response = await fetch(`${base()}/api/v1/services/aigc/image-generation/generation`, {
+      const response = await fetch(`${apiRoot()}/services/aigc/image-generation/generation`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}`, "X-DashScope-Async": "enable" },
         body: JSON.stringify({
@@ -55,10 +55,8 @@ export const qwenImageProvider: GenerationProvider = {
       return { providerJobId: `qwen-image-task:${taskId}`, status: "processing" };
     }
 
-    const compatibleBase = process.env.NEXORA_QWEN_IMAGE_BASE_URL
-      ? process.env.NEXORA_QWEN_IMAGE_BASE_URL.replace(/\/$/, "")
-      : "https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1";
-    const response = await fetch(`${compatibleBase}/images/generations`, {
+    // Official OpenAI Images-compatible endpoint supports reference-image editing.
+    const response = await fetch(`${compatRoot()}/images/generations`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
@@ -66,7 +64,7 @@ export const qwenImageProvider: GenerationProvider = {
         prompt: args.prompt,
         image: args.imageUrl,
         n: 1,
-        size: sizeFor(args.settings.aspectRatio, args.settings.resolution === "1080p"),
+        size: sizeFor(args.settings.aspectRatio, args.settings.resolution === "1080p").replace("*", "x"),
         prompt_extend: true,
       }),
       signal: AbortSignal.timeout(300_000),
@@ -82,7 +80,7 @@ export const qwenImageProvider: GenerationProvider = {
     const taskId = providerJobId.replace(/^qwen-image-task:/, "");
     const apiKey = key();
     if (!apiKey) throw new ProviderNotConfiguredError("qwen-image");
-    const response = await fetch(`${base()}/api/v1/tasks/${encodeURIComponent(taskId)}`, {
+    const response = await fetch(`${apiRoot()}/tasks/${encodeURIComponent(taskId)}`, {
       headers: { Authorization: `Bearer ${apiKey}` },
       signal: AbortSignal.timeout(45_000),
     });
