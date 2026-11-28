@@ -336,7 +336,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       mode,
       cameraMovement: camera,
       guidance: 5,
-      audio: false,
+      audio: Boolean(caps?.audio && audio),
       sensitive,
     };
   }
