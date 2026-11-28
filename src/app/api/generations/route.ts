@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generationRequestSchema } from "@/lib/generations/schema";
-import { getModel, startProviderJob, providerReady, ProviderNotConfiguredError } from "@/lib/providers";
+import { getModel, isLegacyModel, startProviderJob, providerReady, ProviderNotConfiguredError } from "@/lib/providers";
 import { creditCost, costBreakdown } from "@/lib/generations/pricing";
 
 export const runtime = "nodejs";
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
   const { kind, prompt, settings, referenceAssetPath, endAssetPath, videoAssetPath, extendedFrom, sensitiveConsent } = parsed.data;
 
   const model = getModel(settings.modelId);
-  if (!model) return NextResponse.json({ error: `Unknown model "${settings.modelId}".` }, { status: 400 });
+  if (!model) return NextResponse.json({ error: `Unknown model "${settings.modelId}".` }, { status: 400 });\n  if (isLegacyModel(settings.modelId)) return NextResponse.json({ error: "This engine has been retired. Select Qwen Image 3.0 Pro or Wan 3.0 for new generations." }, { status: 410 });
   if (model.modality !== kind) {
     return NextResponse.json({ error: `Model ${model.label} produces ${model.modality}, not ${kind}.` }, { status: 400 });
   }
