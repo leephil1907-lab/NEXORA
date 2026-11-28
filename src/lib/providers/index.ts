@@ -7,7 +7,7 @@ import type { GenerationProvider, ModelEntry, ProviderJob, StartJobArgs, Provide
 import { ProviderNotConfiguredError } from "./types";
 
 export {
-  getModel, MODEL_CATALOG, ASSISTANT_CATALOG, publicCatalog,
+  getModel, isLegacyModel, MODEL_CATALOG, ASSISTANT_CATALOG, publicCatalog,
   assistantConfigured, customImageConfigured, chatComplete,
   qwenImageConfigured, wanConfigured, ProviderNotConfiguredError,
 };
