@@ -101,7 +101,7 @@ export async function POST(request: Request) {
   if (!model.capabilities.imageToVideo && !model.capabilities.referenceImage && (referenceAssetPath || endAssetPath)) {
     return NextResponse.json({ error: `${model.label} does not accept reference images.` }, { status: 400 });
   }
-  if (!model.capabilities.startEndFrame && endAssetPath) {
+  if (endAssetPath && !referenceAssetPath) {\n    return NextResponse.json({ error: "An end frame requires a start frame." }, { status: 400 });\n  }\n  if (!model.capabilities.startEndFrame && endAssetPath) {
     return NextResponse.json({ error: `${model.label} does not accept an end frame.` }, { status: 400 });
   }
   if (!model.capabilities.videoExtend && videoAssetPath) {
