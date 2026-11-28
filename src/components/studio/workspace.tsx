@@ -85,6 +85,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   const [prompt, setPrompt] = useState(initialPrompt);
   const [modelId, setModelId] = useState("");
   const [duration, setDuration] = useState(5);
+  const [audio, setAudio] = useState(true);
   const [resolution, setResolution] = useState("480p");
   const [aspect, setAspect] = useState("16:9");
   const [mode] = useState<"standard">("standard");
@@ -344,7 +345,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     event.preventDefault();
     setMessage(null);
     if (!currentModel) {
-      setMessage({ type: "error", text: "The generation engine for this tool is not ready. Check the Gemini connection and try again." });
+      setMessage({ type: "error", text: "The generation engine for this tool is not ready. Check the configured provider connection and try again." });
       return;
     }
     if (tool?.needsReference && !referenceFile && !selectedReferenceAssetPath) {
@@ -1042,12 +1043,24 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                         </p>
                       </div>
                     </div>
-                    <span className={cn(
-                      "rounded-full border px-3 py-1.5 text-[10px] font-semibold",
-                      caps?.audio ? "border-cyan/25 bg-cyan/10 text-cyan" : "border-line bg-white/[0.02] text-dim"
-                    )}>
-                      {caps?.audio ? "Audio output supported" : "Silent video"}
-                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(caps?.audio && audio)}
+                      disabled={!caps?.audio}
+                      onClick={() => setAudio((value) => !value)}
+                      className={cn(
+                        "relative h-6 w-11 rounded-full transition-colors duration-200",
+                        caps?.audio && audio ? "bg-cyan" : "bg-white/12",
+                        !caps?.audio && "cursor-not-allowed opacity-40"
+                      )}
+                      aria-label="Enable synchronized audio"
+                    >
+                      <span className={cn(
+                        "absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-200",
+                        caps?.audio && audio ? "translate-x-[22px]" : "translate-x-0.5"
+                      )} />
+                    </button>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-white/[0.02] px-4 py-3">
