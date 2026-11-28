@@ -10,12 +10,12 @@ export function qwenImageConfigured() { return Boolean(key()); }
 
 function sizeFor(ratio: string, high: boolean) {
   const sizes: Record<string, [number, number]> = {
-    "16:9": [high ? 1536 : 1024, high ? 864 : 576],
-    "9:16": [high ? 864 : 576, high ? 1536 : 1024],
-    "1:1": [high ? 1536 : 1024, high ? 1536 : 1024],
-    "4:3": [high ? 1536 : 1024, high ? 1152 : 768],
-    "3:4": [high ? 1152 : 768, high ? 1536 : 1024],
-    "21:9": [high ? 1792 : 1344, high ? 768 : 576],
+    "16:9": [high ? 1920 : 1280, high ? 1080 : 720],
+    "9:16": [high ? 1080 : 720, high ? 1920 : 1280],
+    "1:1": [high ? 1920 : 1024, high ? 1920 : 1024],
+    "4:3": [high ? 1440 : 960, high ? 1080 : 720],
+    "3:4": [high ? 1080 : 720, high ? 1440 : 960],
+    "21:9": [high ? 2048 : 1344, high ? 872 : 576],
   };
   const [w, h] = sizes[ratio] || sizes["1:1"];
   return `${w}*${h}`;
