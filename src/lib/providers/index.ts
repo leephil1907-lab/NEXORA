@@ -2,7 +2,7 @@ import { customImageProvider, assistantConfigured, customImageConfigured, chatCo
 import { geminiImageProvider, geminiVideoProvider } from "./gemini";
 import { qwenImageProvider, qwenImageConfigured } from "./qwen-image";
 import { wanVideoProvider, wanConfigured } from "./wan";
-import { getModel, MODEL_CATALOG, ASSISTANT_CATALOG, publicCatalog } from "./catalog";
+import { getModel, isLegacyModel, MODEL_CATALOG, ASSISTANT_CATALOG, publicCatalog } from "./catalog";
 import type { GenerationProvider, ModelEntry, ProviderJob, StartJobArgs, ProviderJobStatus } from "./types";
 import { ProviderNotConfiguredError } from "./types";
 
