@@ -153,7 +153,26 @@ export async function GET(_request: Request, context: Context) {
     current = { ...job, status: "failed", provider_status: "unavailable", error_message: reason };
   }
 
-  if (job.provider_prediction_id && model && pending && !(isLegacyModel(job.model_id || "") && !geminiConfigured())) {
+  if (pending && (!job.provider_prediction_id || !model) && current.status !== "failed") {
+    const reason = !job.provider_prediction_id
+      ? "This job has no saved provider task ID, so its status cannot be checked. Its reserved credits were returned."
+      : "The provider model for this older job is no longer available. Its reserved credits were returned.";
+    const admin = createAdminClient();
+    await admin.from("generations").update({
+      status: "failed", provider_status: "unavailable", error_message: reason,
+      provider_output: null, updated_at: new Date().toISOString(),
+    }).eq("id", id).eq("user_id", user.id);
+    const { error: refundError } = await admin.rpc("refund_generation_credits", {
+      p_user_id: user.id, p_generation_id: id, p_amount: job.credits_reserved,
+      p_reason: "unrecoverable_generation_job",
+    });
+    if (refundError && !refundError.message.includes("already")) {
+      return NextResponse.json({ error: "The stale job was closed, but its credit refund needs reconciliation.", jobId: id }, { status: 500 });
+    }
+    current = { ...current, status: "failed", provider_status: "unavailable", error_message: reason };
+  }
+
+  if (job.provider_prediction_id && model && pending && current.status !== "failed" && !(isLegacyModel(job.model_id || "") && !geminiConfigured())) {
     try {
       const providerJob = await pollProviderJob(job.provider_prediction_id, model);
       const admin = createAdminClient();
