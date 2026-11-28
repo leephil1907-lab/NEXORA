@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generationRequestSchema } from "@/lib/generations/schema";
-import { getModel, startProviderJob, providerReady, ProviderNotConfiguredError } from "@/lib/providers";
+import { getModel, isLegacyModel, startProviderJob, providerReady, ProviderNotConfiguredError } from "@/lib/providers";
 import { creditCost, costBreakdown } from "@/lib/generations/pricing";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const JOB_COLUMNS =
   "id, kind, prompt, aspect_ratio, status, provider_status, error_message, created_at, updated_at, asset_path, asset_mime_type, asset_bytes, model_id, settings, favorite, rating, extended_from, credits_reserved";
@@ -88,6 +88,7 @@ export async function POST(request: Request) {
 
   const model = getModel(settings.modelId);
   if (!model) return NextResponse.json({ error: `Unknown model "${settings.modelId}".` }, { status: 400 });
+  if (isLegacyModel(settings.modelId)) return NextResponse.json({ error: "This engine has been retired. Select Qwen Image 3.0 Pro or Wan 3.0 for new generations." }, { status: 410 });
   if (model.modality !== kind) {
     return NextResponse.json({ error: `Model ${model.label} produces ${model.modality}, not ${kind}.` }, { status: 400 });
   }
@@ -99,6 +100,9 @@ export async function POST(request: Request) {
   }
   if (!model.capabilities.imageToVideo && !model.capabilities.referenceImage && (referenceAssetPath || endAssetPath)) {
     return NextResponse.json({ error: `${model.label} does not accept reference images.` }, { status: 400 });
+  }
+  if (endAssetPath && !referenceAssetPath) {
+    return NextResponse.json({ error: "An end frame requires a start frame." }, { status: 400 });
   }
   if (!model.capabilities.startEndFrame && endAssetPath) {
     return NextResponse.json({ error: `${model.label} does not accept an end frame.` }, { status: 400 });

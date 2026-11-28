@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description:
     "NEXORA is a cloud image and video creation studio for photorealistic imagery and cinematic motion. Real model inference, auditable jobs, private libraries and transparent credit accounting.",
   applicationName: "NEXORA",
-  keywords: ["AI image generation", "AI video generation", "image to video", "Wan", "LTX-Video", "FLUX", "photorealistic", "cinematic", "generative media"],
+  keywords: ["AI image generation", "AI video generation", "image to video", "Grok 4.7", "Qwen4-Max", "Qwen Image 3.0 Pro", "Wan 3.0", "photorealistic", "cinematic", "generative media"],
   openGraph: {
     title: "NEXORA — Image & Video Studio",
     description: "Photorealistic images. Cinematic video. Real model inference with auditable jobs and transparent credit accounting.",

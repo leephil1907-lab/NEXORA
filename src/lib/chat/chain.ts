@@ -1,10 +1,13 @@
 /**
- * Hosted-first chat engine. Gemini is primary, with configured Omega and Venice fallbacks.
+ * Hosted chat engine. Grok 4.7 is primary; optional Omega and Venice fallbacks
+ * are used only when configured. Gemini is intentionally excluded from chat.
  */
+import { grokConfigured, grokResponsesComplete } from "@/lib/providers/grok";
+import { qwenChatConfigured, qwenResponsesComplete } from "@/lib/providers/qwen-chat";
 import { omegaChatComplete, omegaConfigured } from "@/lib/providers/omega";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
-export type ChainVia = "gemini" | "omega" | "venice";
+export type ChainVia = "grok" | "qwen" | "omega" | "venice";
 export type ChainResult = { text: string; via: ChainVia; detail: string; tried: string[] };
 
 export class ChatUnavailableError extends Error {
@@ -13,43 +16,6 @@ export class ChatUnavailableError extends Error {
     super(message);
     this.name = "ChatUnavailableError";
   }
-}
-
-async function geminiChatComplete(messages: ChatMessage[], maxTokens: number, temperature: number): Promise<string> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error("Gemini is not configured.");
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const system = messages.find((message) => message.role === "system")?.content;
-  const contents = messages
-    .filter((message) => message.role !== "system")
-    .map((message) => ({
-      role: message.role === "assistant" ? "model" : "user",
-      parts: [{ text: message.content }],
-    }));
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
-        contents,
-        generationConfig: { maxOutputTokens: maxTokens, temperature },
-      }),
-      signal: AbortSignal.timeout(60_000),
-    }
-  );
-  const raw = await response.text();
-  let data: {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-    error?: { message?: string };
-  };
-  try { data = JSON.parse(raw); }
-  catch { throw new Error(`Gemini returned an unexpected response (HTTP ${response.status}).`); }
-  if (!response.ok) throw new Error(data.error?.message || `Gemini request failed (HTTP ${response.status}).`);
-  const output = data.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("");
-  if (typeof output !== "string" || !output.trim()) throw new Error("Gemini returned no text.");
-  return output.trim();
 }
 
 async function chatViaVenice(messages: ChatMessage[], maxTokens: number, temperature: number): Promise<string> {
@@ -90,37 +56,41 @@ export async function chatWithChain(opts: {
   const tried: string[] = [];
   const failures: string[] = [];
 
-  // 1. Gemini hosted API. Free-tier model access is available on eligible projects.
-  if (process.env.GEMINI_API_KEY) {
-    tried.push("gemini");
+  if (grokConfigured()) {
+    tried.push("grok");
     try {
-      const text = await geminiChatComplete(opts.messages, maxTokens, temperature);
-      return { text, via: "gemini", detail: "Google Gemini hosted inference", tried };
+      const text = await grokResponsesComplete(opts.messages, { maxTokens, temperature });
+      return { text, via: "grok", detail: "Grok 4.7 via World3 Responses API", tried };
     } catch (error) {
-      failures.push(`Gemini: ${error instanceof Error ? error.message : "request failed"}`);
+      failures.push(`Grok 4.7: ${error instanceof Error ? error.message : "request failed"}`);
     }
   }
 
-  // 2. Existing optional hosted fallback.
+  if (qwenChatConfigured()) {
+    tried.push("qwen");
+    try {
+      const text = await qwenResponsesComplete(opts.messages, { maxTokens, temperature });
+      return { text, via: "qwen", detail: "Qwen4-Max via World3 Responses API", tried };
+    } catch (error) {
+      failures.push(`Qwen4-Max: ${error instanceof Error ? error.message : "request failed"}`);
+    }
+  }
+
   if (omegaConfigured()) {
     tried.push("omega");
     try {
-      const text = await omegaChatComplete(opts.messages, {
-        maxTokens,
-        temperature,
-      });
-      return { text, via: "omega", detail: "Omega AI hosted", tried };
+      const text = await omegaChatComplete(opts.messages, { maxTokens, temperature });
+      return { text, via: "omega", detail: "Omega AI hosted fallback", tried };
     } catch (error) {
       failures.push(`Omega AI: ${error instanceof Error ? error.message : "request failed"}`);
     }
   }
 
-  // 3. Existing optional Venice fallback.
   if (process.env.VENICE_API_KEY) {
     tried.push("venice");
     try {
       const text = await chatViaVenice(opts.messages, maxTokens, temperature);
-      return { text, via: "venice", detail: "Venice.ai hosted", tried };
+      return { text, via: "venice", detail: "Venice.ai hosted fallback", tried };
     } catch (error) {
       failures.push(`Venice: ${error instanceof Error ? error.message : "request failed"}`);
     }
@@ -130,6 +100,6 @@ export async function chatWithChain(opts: {
     throw new ChatUnavailableError(`All configured hosted chat providers failed. ${failures.join(" · ")}`);
   }
   throw new ChatUnavailableError(
-    "NEXORA chat is not connected yet. Add GEMINI_API_KEY in the Render environment to enable hosted chat. No Local Companion or local model is required."
+    "NEXORA chat is not connected. Set NEXORA_GROK_API_KEY in the server environment to enable Grok 4.7."
   );
 }

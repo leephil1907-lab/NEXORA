@@ -85,6 +85,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   const [prompt, setPrompt] = useState(initialPrompt);
   const [modelId, setModelId] = useState("");
   const [duration, setDuration] = useState(5);
+  const [audio, setAudio] = useState(true);
   const [resolution, setResolution] = useState("480p");
   const [aspect, setAspect] = useState("16:9");
   const [mode] = useState<"standard">("standard");
@@ -110,6 +111,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const endInputRef = useRef<HTMLInputElement | null>(null);
+  const historyPollBusyRef = useRef(false);
 
   useEffect(() => {
     setKind(requestedKind);
@@ -158,7 +160,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     [config.models, kind]
   );
   const currentModel: CatalogModelPublic | undefined = useMemo(
-    () => config.models.find((m) => m.id === modelId) ?? modelsForKind[0],
+    () => modelsForKind.find((m) => m.id === modelId) ?? modelsForKind[0],
     [config.models, modelId, modelsForKind]
   );
 
@@ -194,6 +196,13 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
   const caps = currentModel?.capabilities;
   const isVideo = kind === "video";
+  const pendingHistoryIds = useMemo(
+    () => jobs
+      .filter((job) => ["queued", "processing", "storage_failed"].includes(job.status) && job.id !== activeJob?.id)
+      .map((job) => job.id)
+      .join(","),
+    [jobs, activeJob?.id]
+  );
   const cost = isVideo
     ? Math.max(1, Math.ceil((config.videoCreditCost * duration) / 5))
     : config.imageCreditCost;
@@ -310,10 +319,41 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       } catch {
         // Transient network error — polling continues; state is never fabricated.
       }
-    }, 3500);
+    }, 10000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeJob?.id, activeJob?.status]);
+
+  // Keep pending task-library cards live even after a reload or when the
+  // user switches to another generation. The selected preview has its own poller.
+  useEffect(() => {
+    if (!pendingHistoryIds) return;
+    const ids = pendingHistoryIds.split(",");
+    const pollHistory = async () => {
+      if (historyPollBusyRef.current) return;
+      historyPollBusyRef.current = true;
+      try {
+        const results = await Promise.all(ids.map(async (id) => {
+          const response = await fetch(`/api/generations/${id}`, { cache: "no-store" });
+          if (!response.ok) return null;
+          return await response.json() as Job;
+        }));
+        const updates = results.filter((job): job is Job => Boolean(job));
+        if (!updates.length) return;
+        setJobs((previous) => previous.map((job) => updates.find((next) => next.id === job.id) || job));
+        if (updates.some((next) => !["queued", "processing", "storage_failed"].includes(next.status))) {
+          await refreshAccount();
+        }
+      } catch {
+        // Keep last known values and retry on the next interval.
+      } finally {
+        historyPollBusyRef.current = false;
+      }
+    };
+    void pollHistory();
+    const timer = window.setInterval(() => void pollHistory(), 8000);
+    return () => window.clearInterval(timer);
+  }, [pendingHistoryIds, refreshAccount]);
 
   /* --------------------------------- actions -------------------------------- */
 
@@ -335,7 +375,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       mode,
       cameraMovement: camera,
       guidance: 5,
-      audio: false,
+      audio: Boolean(caps?.audio && audio),
       sensitive,
     };
   }
@@ -344,7 +384,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     event.preventDefault();
     setMessage(null);
     if (!currentModel) {
-      setMessage({ type: "error", text: "The generation engine for this tool is not ready. Check the Gemini connection and try again." });
+      setMessage({ type: "error", text: "The generation engine for this tool is not ready. Check the configured provider connection and try again." });
       return;
     }
     if (tool?.needsReference && !referenceFile && !selectedReferenceAssetPath) {
@@ -353,6 +393,10 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     }
     if (endEnabled && !endFile) {
       setMessage({ type: "error", text: "Upload the end frame or turn off the end-frame option." });
+      return;
+    }
+    if (endEnabled && !referenceFile && !selectedReferenceAssetPath) {
+      setMessage({ type: "error", text: "Upload a start frame before adding an end frame." });
       return;
     }
     setBusy(true);
@@ -587,7 +631,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
   const displayEmail = user.email || "NEXORA creator";
   const promptReady = prompt.trim().length >= 3;
-  const providersReady = config.models.some((m) => m.ready);
+  const providersReady = modelsForKind.length > 0;
   const visibleJobs = activeJob
     ? [activeJob, ...jobs.filter((job) => job.id !== activeJob.id)]
     : jobs;
@@ -933,7 +977,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       <Timer size={12} className="text-lime" /> Duration
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {[5, 10].map((value) => {
+                      {(currentModel?.durations.filter((value) => value > 0) ?? [5, 10]).map((value) => {
                         const enabled = currentModel ? currentModel.durations.includes(value) : true;
                         return (
                           <button
@@ -1009,18 +1053,19 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                   </div>
                 </div>
 
-                {/* Camera */}
+                {/* Camera movement is a video prompt control, not device-camera access. */}
                 <label className="mt-6 block">
                   <span className="mb-2 flex items-center gap-2 text-xs font-semibold text-white/80">
                     <Camera size={12} className="text-lime" /> Camera movement
-                    {!isVideo && <span className="text-[9px] font-normal text-dim">— disabled in image generation</span>}
+                    {!isVideo && <span className="text-[9px] font-normal text-dim">— video only</span>}
                   </span>
                   <div className="relative">
                     <select
                       value={camera}
-                      disabled={!isVideo}
+                      disabled={!isVideo || !currentModel}
                       onChange={(event) => setCamera(event.target.value)}
                       className="field appearance-none pr-10 disabled:opacity-40"
+                      aria-label="Generated video camera movement"
                     >
                       {CAMERAS.map((item) => (
                         <option key={item.id} value={item.id}>{item.label}</option>
@@ -1028,6 +1073,11 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                     </select>
                     <ChevronDown size={15} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-dim" />
                   </div>
+                  <p className="mt-1.5 text-[9px] text-dim">
+                    Controls movement in the generated shot; it does not access your phone camera.
+                    {!isVideo && " Switch to Video to enable this setting."}
+                    {isVideo && !currentModel && " Connect a video engine to enable camera movement."}
+                  </p>
                 </label>
 
                 {/* Audio + sensitive */}
@@ -1042,12 +1092,24 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                         </p>
                       </div>
                     </div>
-                    <span className={cn(
-                      "rounded-full border px-3 py-1.5 text-[10px] font-semibold",
-                      caps?.audio ? "border-cyan/25 bg-cyan/10 text-cyan" : "border-line bg-white/[0.02] text-dim"
-                    )}>
-                      {caps?.audio ? "Audio output supported" : "Silent video"}
-                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(caps?.audio && audio)}
+                      disabled={!caps?.audio}
+                      onClick={() => setAudio((value) => !value)}
+                      className={cn(
+                        "relative h-6 w-11 rounded-full transition-colors duration-200",
+                        caps?.audio && audio ? "bg-cyan" : "bg-white/12",
+                        !caps?.audio && "cursor-not-allowed opacity-40"
+                      )}
+                      aria-label="Enable synchronized audio"
+                    >
+                      <span className={cn(
+                        "absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-200",
+                        caps?.audio && audio ? "translate-x-[22px]" : "translate-x-0.5"
+                      )} />
+                    </button>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-white/[0.02] px-4 py-3">
@@ -1115,8 +1177,8 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
               {!providersReady && (
                 <p className="rounded-xl border border-amber/25 bg-amber/8 px-4 py-3 text-[11px] leading-relaxed text-amber">
-                  Gemini generation is not configured for this deployment yet. Add a valid GEMINI_API_KEY
-                  with image/video generation access in Render environment settings. NEXORA will not
+                  No {kind} engine is connected for this deployment yet. Add the server-side
+                  QwenCloud media key and matching regional endpoints in Render. NEXORA will not
                   display sample media or pretend a generation succeeded.
                 </p>
               )}
