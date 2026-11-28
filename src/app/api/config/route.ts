@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { AppConfig } from "@/lib/generations/types";
 import { publicCatalog, getModel, providerReady, geminiConfigured } from "@/lib/providers";
 import { imageCreditCost, videoCreditBase, maxUploadMb } from "@/lib/generations/pricing";
-import { omegaConfigured } from "@/lib/providers/omega";
+import { omegaConfigured } from "@/lib/providers/omega";\nimport { grokConfigured } from "@/lib/providers/grok";\nimport { qwenChatConfigured } from "@/lib/providers/qwen-chat";
 
 export const runtime = "nodejs";
 
@@ -55,7 +55,7 @@ export async function GET() {
       venice: Boolean(process.env.VENICE_API_KEY),
       replicate: false,
       geminiImage: geminiConfigured(),
-      geminiVideo: geminiConfigured(),
+      geminiVideo: geminiConfigured(),\n      qwenImage: Boolean(process.env.NEXORA_QWEN_IMAGE_API_KEY || process.env.DASHSCOPE_API_KEY),\n      wanVideo: Boolean(process.env.NEXORA_WAN_API_KEY || process.env.DASHSCOPE_API_KEY),
     },
     llmCatalog,
   }, { headers: { "Cache-Control": "no-store" } });
