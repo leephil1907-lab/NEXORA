@@ -20,9 +20,22 @@ function sizeFor(ratio: string, high: boolean) {
   const [w, h] = sizes[ratio] || sizes["1:1"];
   return `${w}*${h}`;
 }
-async function parseResponse(response: Response): Promise<any> {
+type QwenImageResponse = {
+  error?: string | { message?: string };
+  message?: string;
+  output?: {
+    task_id?: string;
+    task_status?: string;
+    message?: string;
+    code?: string;
+    results?: { url?: string }[];
+  };
+  data?: { url?: string; b64_json?: string }[];
+};
+
+async function parseResponse(response: Response): Promise<QwenImageResponse> {
   const raw = await response.text();
-  let body: any;
+  let body: QwenImageResponse;
   try { body = JSON.parse(raw); } catch { throw new Error(`Qwen Image returned invalid JSON (HTTP ${response.status}).`); }
   if (!response.ok) {
     const detail = typeof body.error === "string" ? body.error : body.error?.message || body.message;
