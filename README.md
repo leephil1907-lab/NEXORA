@@ -29,7 +29,7 @@ Media APIs are separate from World3's `/responses` endpoint and use a region-mat
 - NEXORA polls the task endpoint and then stores the returned media in the user's private Supabase bucket.
 - Reference-image editing uses the documented OpenAI Images-compatible generation endpoint.
 - Configure `DASHSCOPE_API_KEY` or `NEXORA_QWEN_IMAGE_API_KEY`.
-- Default region: Singapore (`ap-southeast-1`) keys and endpoints must belong to the same region.
+- Default region: Singapore (`ap-southeast-1`). Keys and endpoints must belong to the same region.
 
 ### Video — Wan 3.0
 - Text-to-video and first/last-frame image-to-video.
