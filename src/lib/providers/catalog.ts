@@ -48,10 +48,10 @@ export const MODEL_CATALOG: ModelEntry[] = [
 
 export const ASSISTANT_CATALOG = [
   {
-    id: "gemini",
-    label: "Google Gemini",
-    source: "Google · Gemini API",
-    deployment: "Configured with GEMINI_API_KEY on the server.",
+    id: "grok-4.7",
+    label: "Grok 4.7",
+    source: "World3 · OpenAI Responses API",
+    deployment: "Primary hosted reasoning provider. Configure NEXORA_GROK_API_KEY on the server.",
   },
 ] as const;
 
