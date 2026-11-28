@@ -71,7 +71,7 @@ export const wanVideoProvider: GenerationProvider = {
       if (!output.video_url) return { providerJobId, status: "failed", error: "Wan task completed without a video URL." };
       return { providerJobId, status: "succeeded", outputUrl: output.video_url };
     }
-    if (state === "FAILED" || state === "CANCELED" || state === "CANCELLED") {
+    if (state === "FAILED" || state === "CANCELED" || state === "CANCELLED" || state === "UNKNOWN") {
       return { providerJobId, status: "failed", error: output.message || body.message || "Wan video generation failed." };
     }
     return { providerJobId, status: "processing" };
