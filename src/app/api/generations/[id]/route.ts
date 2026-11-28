@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generationIdSchema, generationPatchSchema } from "@/lib/generations/schema";
-import { getModel, pollProviderJob } from "@/lib/providers";
+import { getModel, isLegacyModel, pollProviderJob, geminiConfigured } from "@/lib/providers";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -131,7 +131,29 @@ export async function GET(_request: Request, context: Context) {
 
   let current = job;
   const model = job.model_id ? getModel(job.model_id) : undefined;
-  if (job.provider_prediction_id && model && ["queued", "processing", "storage_failed"].includes(job.status)) {
+  const pending = ["queued", "processing", "storage_failed"].includes(job.status);
+
+  // Existing Gemini jobs remain readable after Gemini was removed from the
+  // public model catalog. If its old credential is gone, settle the job and
+  // return the reserved credits instead of leaving a permanent stale spinner.
+  if (pending && job.model_id && isLegacyModel(job.model_id) && !geminiConfigured()) {
+    const reason = "This generation used a retired provider whose credentials are no longer configured. The job was closed and its reserved credits returned.";
+    const admin = createAdminClient();
+    await admin.from("generations").update({
+      status: "failed", provider_status: "unavailable", error_message: reason,
+      provider_output: null, updated_at: new Date().toISOString(),
+    }).eq("id", id).eq("user_id", user.id);
+    const { error: refundError } = await admin.rpc("refund_generation_credits", {
+      p_user_id: user.id, p_generation_id: id, p_amount: job.credits_reserved,
+      p_reason: "retired_provider_unavailable",
+    });
+    if (refundError && !refundError.message.includes("already")) {
+      return NextResponse.json({ error: "The retired generation was closed, but its credit refund needs reconciliation.", jobId: id }, { status: 500 });
+    }
+    current = { ...job, status: "failed", provider_status: "unavailable", error_message: reason };
+  }
+
+  if (job.provider_prediction_id && model && pending && !(isLegacyModel(job.model_id || "") && !geminiConfigured())) {
     try {
       const providerJob = await pollProviderJob(job.provider_prediction_id, model);
       const admin = createAdminClient();
