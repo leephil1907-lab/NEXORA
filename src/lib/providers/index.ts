@@ -28,7 +28,7 @@ export function providerReady(model: ModelEntry): boolean {
   switch (model.provider) {
     case "custom-image": return customImageConfigured();
     case "gemini-image":
-    case "gemini-video": return geminiConfigured();
+    case "gemini-video": return false;
     case "qwen-image": return qwenImageConfigured();
     case "wan-video": return wanConfigured();
     default: return false;
