@@ -395,6 +395,10 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       setMessage({ type: "error", text: "Upload the end frame or turn off the end-frame option." });
       return;
     }
+    if (endEnabled && !referenceFile && !selectedReferenceAssetPath) {
+      setMessage({ type: "error", text: "Upload a start frame before adding an end frame." });
+      return;
+    }
     setBusy(true);
     try {
       let referenceAssetPath: string | undefined = selectedReferenceAssetPath || undefined;
