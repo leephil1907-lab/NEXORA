@@ -110,7 +110,8 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   const [adminMessage, setAdminMessage] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const endInputRef = useRef<HTMLInputElement | null>(null);\n  const historyPollBusyRef = useRef(false);
+  const endInputRef = useRef<HTMLInputElement | null>(null);
+  const historyPollBusyRef = useRef(false);
 
   useEffect(() => {
     setKind(requestedKind);
@@ -1165,11 +1166,12 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
               {!providersReady && (
                 <p className="rounded-xl border border-amber/25 bg-amber/8 px-4 py-3 text-[11px] leading-relaxed text-amber">
-                  No image or video engine is connected for this deployment yet. Add the server-side
+                  No {kind} engine is connected for this deployment yet. Add the server-side
                   QwenCloud media key and matching regional endpoints in Render. NEXORA will not
                   display sample media or pretend a generation succeeded.
                 </p>
-              )}\n            </form>)}
+              )}
+            </form>)}
 
             {/* ============================= preview column ============================ */}
             {view === "create" && (<div className="min-w-0 space-y-8">
