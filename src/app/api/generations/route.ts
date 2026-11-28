@@ -6,7 +6,7 @@ import { getModel, startProviderJob, providerReady, ProviderNotConfiguredError }
 import { creditCost, costBreakdown } from "@/lib/generations/pricing";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const JOB_COLUMNS =
   "id, kind, prompt, aspect_ratio, status, provider_status, error_message, created_at, updated_at, asset_path, asset_mime_type, asset_bytes, model_id, settings, favorite, rating, extended_from, credits_reserved";
