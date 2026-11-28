@@ -46,7 +46,9 @@ function trustedSource(source: string): { ok: boolean; bytes?: Buffer; mime?: st
     const ok =
       parsed.protocol === "https:" &&
       (parsed.hostname === "generativelanguage.googleapis.com" ||
-        customHosts.includes(parsed.hostname));
+        customHosts.includes(parsed.hostname) ||
+        parsed.hostname.endsWith(".aliyuncs.com") ||
+        parsed.hostname.endsWith(".qwencloudapi.com"));
     return { ok };
   } catch {
     return { ok: false };
