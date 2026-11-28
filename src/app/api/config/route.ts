@@ -42,7 +42,7 @@ export async function GET() {
     ...config,
     providers: {
       replicate: false,
-      gemini: geminiConfigured(),
+      gemini: false,
       grok: grokConfigured(),
       qwen: qwenChatConfigured(),
       qwenImage: qwenImageConfigured(),
@@ -51,7 +51,7 @@ export async function GET() {
       venice: Boolean(process.env.VENICE_API_KEY),
     },
     engines: {
-      gemini: geminiConfigured(),
+      gemini: false,
       grok: grokConfigured(),
       qwen: qwenChatConfigured(),
       qwenImage: qwenImageConfigured(),
