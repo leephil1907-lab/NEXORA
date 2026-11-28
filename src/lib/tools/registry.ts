@@ -1,6 +1,6 @@
 /**
  * NEXORA tool registry.
- * Each dedicated tool maps to an implemented Gemini image or video workflow.
+ * Each dedicated tool maps to a configured Qwen Image or Wan video workflow.
  * Specialized image tools use focused prompt presets on the same configured engine.
  */
 export type ToolCategory = "Images" | "Video";
@@ -27,7 +27,7 @@ export const TOOLS: ToolEntry[] = [
     category: "Images",
     kind: "image",
     workflow: "text-to-image",
-    desc: "Turn a written idea into an original image with Gemini image generation.",
+    desc: "Turn a written idea into an original image with Qwen Image 3.0 Pro.",
     tag: "Text to image",
     badge: "New",
     needsReference: false,
@@ -140,7 +140,7 @@ export const TOOLS: ToolEntry[] = [
     category: "Video",
     kind: "video",
     workflow: "text-to-video",
-    desc: "Create a cinematic video from a scene description with Gemini Omni and synchronized audio output.",
+    desc: "Create a cinematic video from a scene description with Wan 3.0 and optional synchronized audio.",
     tag: "Text to video",
     badge: "New",
     needsReference: false,
@@ -153,7 +153,7 @@ export const TOOLS: ToolEntry[] = [
     category: "Video",
     kind: "video",
     workflow: "image-to-video",
-    desc: "Animate an uploaded or saved image with a motion prompt using Gemini Omni.",
+    desc: "Animate an uploaded or saved image with a motion prompt using Wan 3.0.",
     tag: "Image to video",
     badge: "Hot",
     needsReference: true,
