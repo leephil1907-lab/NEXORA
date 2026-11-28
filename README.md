@@ -29,14 +29,14 @@ Media APIs are separate from World3's `/responses` endpoint and use a region-mat
 - NEXORA polls the task endpoint and then stores the returned media in the user's private Supabase bucket.
 - Reference-image editing uses the documented OpenAI Images-compatible generation endpoint.
 - Configure `DASHSCOPE_API_KEY` or `NEXORA_QWEN_IMAGE_API_KEY`.
-- Default region: Singapore (`ap-southeast-1)); keys and endpoints must belong to the same region.
+- Default region: Singapore (`ap-southeast-1`) keys and endpoints must belong to the same region.
 
 ### Video — Wan 3.0
 - Text-to-video and first/last-frame image-to-video.
 - Asynchronous task submission and status polling.
 - Supports 2–30 second output, 480P/720P/1080P, supported aspect ratios, and optional native audio.
 - Configure `DASHSCOPE_API_KEY` or `NEXORA_WAN_API_KEY`.
-- Default region: Singapore (`ap-southeast-1)); keys and endpoints must belong to the same region.
+- Default region: Singapore (`ap-southeast-1`) keys and endpoints must belong to the same region.
 
 ## Supabase and credits
 
@@ -71,6 +71,13 @@ The API keys must never be exposed in browser code or committed to Git. See `.en
 | /profile | Account and usage summary |
 | /studio/admin | Admin-only credit adjustments |
 | /legal/terms, /legal/privacy | Legal pages |
+
+## Official API references
+
+- [World3 RouterLink quick start](https://docs.world3.ai/world3/how-to-guides/routerlink/quick-start-guide)
+- [Qwen Image 3.0 Pro async generation](https://docs.qwencloud.com/api-reference/image-generation/qwen-text-to-image-30-async)
+- [Qwen Image result polling](https://docs.qwencloud.com/api-reference/image-generation/qwen-text-to-image-task-query)
+- [Wan 3.0 video generation](https://docs.qwencloud.com/developer-guides/video-generation/wan30-video)
 
 ## Verification status
 
