@@ -160,7 +160,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     [config.models, kind]
   );
   const currentModel: CatalogModelPublic | undefined = useMemo(
-    () => config.models.find((m) => m.id === modelId) ?? modelsForKind[0],
+    () => modelsForKind.find((m) => m.id === modelId) ?? modelsForKind[0],
     [config.models, modelId, modelsForKind]
   );
 
