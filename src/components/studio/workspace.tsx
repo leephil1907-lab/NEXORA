@@ -110,7 +110,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   const [adminMessage, setAdminMessage] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const endInputRef = useRef<HTMLInputElement | null>(null);
+  const endInputRef = useRef<HTMLInputElement | null>(null);\n  const historyPollBusyRef = useRef(false);
 
   useEffect(() => {
     setKind(requestedKind);
@@ -315,6 +315,37 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeJob?.id, activeJob?.status]);
+
+  // Keep pending task-library cards live even after a reload or when the
+  // user switches to another generation. The selected preview has its own poller.
+  useEffect(() => {
+    if (!pendingHistoryIds) return;
+    const ids = pendingHistoryIds.split(",");
+    const pollHistory = async () => {
+      if (historyPollBusyRef.current) return;
+      historyPollBusyRef.current = true;
+      try {
+        const results = await Promise.all(ids.map(async (id) => {
+          const response = await fetch(`/api/generations/${id}`, { cache: "no-store" });
+          if (!response.ok) return null;
+          return await response.json() as Job;
+        }));
+        const updates = results.filter((job): job is Job => Boolean(job));
+        if (!updates.length) return;
+        setJobs((previous) => previous.map((job) => updates.find((next) => next.id === job.id) || job));
+        if (updates.some((next) => !["queued", "processing", "storage_failed"].includes(next.status))) {
+          await refreshAccount();
+        }
+      } catch {
+        // Keep last known values and retry on the next interval.
+      } finally {
+        historyPollBusyRef.current = false;
+      }
+    };
+    void pollHistory();
+    const timer = window.setInterval(() => void pollHistory(), 8000);
+    return () => window.clearInterval(timer);
+  }, [pendingHistoryIds, refreshAccount]);
 
   /* --------------------------------- actions -------------------------------- */
 
