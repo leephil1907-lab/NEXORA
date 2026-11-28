@@ -58,8 +58,39 @@ export const ASSISTANT_CATALOG = [
   },
 ] as const;
 
+const LEGACY_MODELS: ModelEntry[] = [
+  {
+    id: "gemini-3.1-flash-lite-image",
+    label: "Retired Gemini image job",
+    modality: "image",
+    provider: "gemini-image",
+    endpointModelId: "gemini-3.1-flash-lite-image",
+    source: "Legacy job recovery only",
+    tagline: "Not available for new generations.",
+    durations: [0],
+    resolutions: ["1080p"],
+    capabilities: cap({ referenceImage: true, directAspect: true }),
+  },
+  {
+    id: "gemini-omni-1.2-flash",
+    label: "Retired Gemini video job",
+    modality: "video",
+    provider: "gemini-video",
+    endpointModelId: "gemini-omni-1.2-flash",
+    source: "Legacy job recovery only",
+    tagline: "Not available for new generations.",
+    durations: [5, 10],
+    resolutions: ["720p", "1080p"],
+    capabilities: cap({ textToVideo: true, imageToVideo: true, startEndFrame: true, audio: true, directDuration: true, directResolution: true, directAspect: true }),
+  },
+];
+
+export function isLegacyModel(id: string): boolean {
+  return LEGACY_MODELS.some((model) => model.id === id);
+}
+
 export function getModel(id: string): ModelEntry | undefined {
-  return MODEL_CATALOG.find((model) => model.id === id);
+  return MODEL_CATALOG.find((model) => model.id === id) || LEGACY_MODELS.find((model) => model.id === id);
 }
 
 export function publicCatalog() {
