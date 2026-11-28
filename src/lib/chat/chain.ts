@@ -2,11 +2,11 @@
  * Hosted chat engine. Grok 4.7 is primary; optional Omega and Venice fallbacks
  * are used only when configured. Gemini is intentionally excluded from chat.
  */
-import { grokConfigured, grokResponsesComplete } from "@/lib/providers/grok";
+import { grokConfigured, grokResponsesComplete } from "@/lib/providers/grok";\nimport { qwenChatConfigured, qwenResponsesComplete } from "@/lib/providers/qwen-chat";
 import { omegaChatComplete, omegaConfigured } from "@/lib/providers/omega";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
-export type ChainVia = "grok" | "omega" | "venice";
+export type ChainVia = "grok" | "qwen" | "omega" | "venice";
 export type ChainResult = { text: string; via: ChainVia; detail: string; tried: string[] };
 
 export class ChatUnavailableError extends Error {
@@ -62,6 +62,16 @@ export async function chatWithChain(opts: {
       return { text, via: "grok", detail: "Grok 4.7 via World3 Responses API", tried };
     } catch (error) {
       failures.push(`Grok 4.7: ${error instanceof Error ? error.message : "request failed"}`);
+    }
+  }
+
+  if (qwenChatConfigured()) {
+    tried.push("qwen");
+    try {
+      const text = await qwenResponsesComplete(opts.messages, { maxTokens, temperature });
+      return { text, via: "qwen", detail: "Qwen4-Max via World3 Responses API", tried };
+    } catch (error) {
+      failures.push(`Qwen4-Max: ${error instanceof Error ? error.message : "request failed"}`);
     }
   }
 
