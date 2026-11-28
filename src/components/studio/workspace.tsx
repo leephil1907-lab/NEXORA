@@ -965,7 +965,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       <Timer size={12} className="text-lime" /> Duration
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {[5, 10].map((value) => {
+                      {(currentModel?.durations.filter((value) => value > 0) ?? [5, 10]).map((value) => {
                         const enabled = currentModel ? currentModel.durations.includes(value) : true;
                         return (
                           <button
@@ -1041,18 +1041,19 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                   </div>
                 </div>
 
-                {/* Camera */}
+                {/* Camera movement is a video prompt control, not device-camera access. */}
                 <label className="mt-6 block">
                   <span className="mb-2 flex items-center gap-2 text-xs font-semibold text-white/80">
                     <Camera size={12} className="text-lime" /> Camera movement
-                    {!isVideo && <span className="text-[9px] font-normal text-dim">— disabled in image generation</span>}
+                    {!isVideo && <span className="text-[9px] font-normal text-dim">— video only</span>}
                   </span>
                   <div className="relative">
                     <select
                       value={camera}
-                      disabled={!isVideo}
+                      disabled={!isVideo || !currentModel}
                       onChange={(event) => setCamera(event.target.value)}
                       className="field appearance-none pr-10 disabled:opacity-40"
+                      aria-label="Generated video camera movement"
                     >
                       {CAMERAS.map((item) => (
                         <option key={item.id} value={item.id}>{item.label}</option>
@@ -1060,6 +1061,11 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                     </select>
                     <ChevronDown size={15} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-dim" />
                   </div>
+                  <p className="mt-1.5 text-[9px] text-dim">
+                    Controls movement in the generated shot; it does not access your phone camera.
+                    {!isVideo && " Switch to Video to enable this setting."}
+                    {isVideo && !currentModel && " Connect a video engine to enable camera movement."}
+                  </p>
                 </label>
 
                 {/* Audio + sensitive */}
@@ -1159,12 +1165,11 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
               {!providersReady && (
                 <p className="rounded-xl border border-amber/25 bg-amber/8 px-4 py-3 text-[11px] leading-relaxed text-amber">
-                  Gemini generation is not configured for this deployment yet. Add a valid GEMINI_API_KEY
-                  with image/video generation access in Render environment settings. NEXORA will not
+                  No image or video engine is connected for this deployment yet. Add the server-side
+                  QwenCloud media key and matching regional endpoints in Render. NEXORA will not
                   display sample media or pretend a generation succeeded.
                 </p>
-              )}
-            </form>)}
+              )}            </form>)}
 
             {/* ============================= preview column ============================ */}
             {view === "create" && (<div className="min-w-0 space-y-8">
