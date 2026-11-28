@@ -113,17 +113,17 @@ export type ModelEntry = {
 export class ProviderNotConfiguredError extends Error {
   readonly code = "PROVIDER_NOT_CONFIGURED" as const;
   constructor(public readonly provider: ProviderKind) {
-    super(
+    const message =
       provider === "gemini-image" || provider === "gemini-video"
-        ? "Google Gemini generation is not configured. Set GEMINI_API_KEY on the server and enable billing for Gemini image/video generation."
-        : provider === "custom-llm"
-          ? "No custom LLM endpoint is configured on this deployment. Set NEXORA_LLM_ENDPOINT / NEXORA_LLM_API_KEY to enable the prompt assistant."
-          : provider === "qwen-image"\n            ? "Qwen Image is not configured. Set NEXORA_QWEN_IMAGE_API_KEY or DASHSCOPE_API_KEY on the server."\n            : provider === "wan-video"\n              ? "Wan video is not configured. Set NEXORA_WAN_API_KEY or DASHSCOPE_API_KEY on the server."\n              : provider === "qwen-image"
-            ? "Qwen Image is not configured. Set NEXORA_QWEN_IMAGE_API_KEY or DASHSCOPE_API_KEY on the server."
-            : provider === "wan-video"
-              ? "Wan video is not configured. Set NEXORA_WAN_API_KEY or DASHSCOPE_API_KEY on the server."
-              : "No custom image endpoint is configured on this deployment. Set NEXORA_IMAGE_ENDPOINT / NEXORA_IMAGE_API_KEY to enable this model."
-    );
+        ? "Google Gemini generation is not configured. Set GEMINI_API_KEY on the server."
+        : provider === "qwen-image"
+          ? "Qwen Image is not configured. Set NEXORA_QWEN_IMAGE_API_KEY or DASHSCOPE_API_KEY on the server."
+          : provider === "wan-video"
+            ? "Wan video is not configured. Set NEXORA_WAN_API_KEY or DASHSCOPE_API_KEY on the server."
+            : provider === "custom-llm"
+              ? "No custom LLM endpoint is configured. Set NEXORA_LLM_ENDPOINT / NEXORA_LLM_API_KEY."
+              : "No custom image endpoint is configured. Set NEXORA_IMAGE_ENDPOINT / NEXORA_IMAGE_API_KEY.";
+    super(message);
     this.name = "ProviderNotConfiguredError";
   }
 }
