@@ -196,6 +196,13 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
   const caps = currentModel?.capabilities;
   const isVideo = kind === "video";
+  const pendingHistoryIds = useMemo(
+    () => jobs
+      .filter((job) => ["queued", "processing", "storage_failed"].includes(job.status) && job.id !== activeJob?.id)
+      .map((job) => job.id)
+      .join(","),
+    [jobs, activeJob?.id]
+  );
   const cost = isVideo
     ? Math.max(1, Math.ceil((config.videoCreditCost * duration) / 5))
     : config.imageCreditCost;
