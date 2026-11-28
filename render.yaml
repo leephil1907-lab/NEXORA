@@ -21,14 +21,20 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      - key: NEXORA_GROK_API_KEY
+        sync: false
+      - key: NEXORA_QWEN_API_KEY
+        sync: false
+      - key: DASHSCOPE_API_KEY
+        sync: false
+      - key: NEXORA_QWEN_IMAGE_API_KEY
+        sync: false
+      - key: NEXORA_WAN_API_KEY
+        sync: false
       - key: OMEGA_API_KEY
         sync: false
       - key: VENICE_API_KEY
         sync: false
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: GEMINI_MODEL
-        value: gemini-3.8-flash
       - key: NEXORA_IMAGE_CREDIT_COST
         value: "1"
       - key: NEXORA_VIDEO_CREDIT_COST
