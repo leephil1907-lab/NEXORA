@@ -319,7 +319,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       } catch {
         // Transient network error — polling continues; state is never fabricated.
       }
-    }, 3500);
+    }, 10000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeJob?.id, activeJob?.status]);
