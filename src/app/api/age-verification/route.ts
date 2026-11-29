@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAgeCookieToken, AGE_COOKIE_NAME, ageCookieOptions, hasValidAgeCookie } from "@/lib/server/age-cookie";
 import { clientIp, rateLimit, tooManyResponse } from "@/lib/server/rate-limit";
-import { isSameOriginRequest } from "@/lib/server/origin";
+import { isSameOriginRequest, publicRequestOrigin } from "@/lib/server/origin";
 
 export const runtime = "nodejs";
 
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       verified: false,
       error: "Confirm that you are at least 18 and agree to follow the NEXORA content rules.",
     }, { status: 400 });
-    response.cookies.set(AGE_COOKIE_NAME, "", { ...ageCookieOptions(new URL(request.url).protocol === "https:"), maxAge: 0 });
+    response.cookies.set(AGE_COOKIE_NAME, "", { ...ageCookieOptions(publicRequestOrigin(request).startsWith("https://")), maxAge: 0 });
     return response;
   }
 
