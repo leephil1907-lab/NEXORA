@@ -53,7 +53,7 @@ export type CatalogModelPublic = {
   tagline: string;
   durations: number[];
   resolutions: string[];
-  capabilities: Record<string, boolean>;
+  capabilities: Record<string, boolean | number>;
   /** Whether this model's provider is configured on the deployment. */
   ready?: boolean;
 };

@@ -50,7 +50,22 @@ export function screenPrompt(text: string): ScreenResult {
   return { ok: true };
 }
 
+export function screenReferenceEditPrompt(text: string): ScreenResult {
+  const blocked = [
+    "erotic", "pornographic", "sexualized", "sexualised", "sexually explicit", "seductive",
+    "lingerie", "underwear", "bra", "panties", "topless", "nude", "naked", "cleavage",
+    "fetish", "provocative", "nsfw", "make her sexy", "make him sexy",
+  ];
+  const normalized = ` ${text.toLowerCase().replace(/[\s_]+/g, " ")} `;
+  return blocked.some((phrase) => normalized.includes(phrase))
+    ? { ok: false, category: "sexualized_reference_edit" }
+    : screenPrompt(text);
+}
+
 export function screenErrorMessage(category: string): string {
+  if (category === "sexualized_reference_edit") {
+    return "Sexualized or explicit transformations are not available for uploaded reference images. Use a fictional, non-explicit prompt or text-to-image generation instead.";
+  }
   if (category === "sexualization_of_minors") {
     return "This prompt requests content that sexualizes minors. NEXORA has a zero-tolerance policy — the run was blocked and the attempt was recorded.";
   }

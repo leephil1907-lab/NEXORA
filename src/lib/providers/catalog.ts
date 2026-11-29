@@ -31,6 +31,18 @@ export const MODEL_CATALOG: ModelEntry[] = [
     capabilities: cap({ referenceImage: true, directResolution: true, directAspect: true }),
   },
   {
+    id: "qwen-image-2.1-pro-edit",
+    label: "Qwen Image 2.1 Pro · Multi-Reference Edit",
+    modality: "image",
+    provider: "qwen-image",
+    endpointModelId: "qwen-image-2.1-pro",
+    source: "QwenCloud · Qwen Image 2.1 Pro",
+    tagline: "Edit and combine up to 10 uploaded reference images with one instruction.",
+    durations: [0],
+    resolutions: ["720p", "1080p"],
+    capabilities: cap({ referenceImage: true, maxReferenceImages: 10, directResolution: true, directAspect: true }),
+  },
+  {
     id: "wan3.0-video",
     label: "Wan 3.0 Video",
     modality: "video",

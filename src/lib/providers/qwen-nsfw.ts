@@ -35,18 +35,25 @@ function extractCompletion(raw: string): GradioCompletion {
 }
 
 function resultUrl(event: GradioCompletion): string | undefined {
-  const values = event.output?.data ?? event.data;
-  const first = Array.isArray(values) ? values[0] : undefined;
-  if (typeof first === "string" && /^https:\/\//i.test(first)) return first;
-  if (first && typeof first === "object") {
-    const file = first as GradioFile;
-    if (file.url && /^https:\/\//i.test(file.url)) return file.url;
-    if (file.url?.startsWith("/")) return `${baseUrl()}${file.url}`;
-    if (file.path) return `${baseUrl()}/gradio_api/file=${encodeURIComponent(file.path)}`;
-  }
-  return undefined;
+  const findFile = (value: unknown): string | undefined => {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const found = findFile(item);
+        if (found) return found;
+      }
+      return undefined;
+    }
+    if (typeof value === "string") return /^https:\/\//i.test(value) ? value : undefined;
+    if (value && typeof value === "object") {
+      const file = value as GradioFile;
+      if (file.url && /^https:\/\//i.test(file.url)) return file.url;
+      if (file.url?.startsWith("/")) return `${baseUrl()}${file.url}`;
+      if (file.path) return `${baseUrl()}/gradio_api/file=${encodeURIComponent(file.path)}`;
+    }
+    return undefined;
+  };
+  return findFile(event.output?.data ?? event.data);
 }
-
 async function readEvent(eventId: string): Promise<ProviderJob> {
   let raw: string;
   try {

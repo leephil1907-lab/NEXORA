@@ -29,6 +29,7 @@ export const generationRequestSchema = z.object({
   prompt: z.string().trim().min(3).max(2500),
   settings: generationSettingsSchema,
   referenceAssetPath: z.string().min(1).max(500).optional(),
+  referenceAssetPaths: z.array(z.string().min(1).max(500)).min(1).max(10).optional(),
   endAssetPath: z.string().min(1).max(500).optional(),
   /** For Extend: a previous clip's stored asset path to continue from. */
   videoAssetPath: z.string().min(1).max(500).optional(),

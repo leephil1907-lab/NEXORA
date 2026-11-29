@@ -65,8 +65,10 @@ export type ProviderJobStatus = "starting" | "processing" | "succeeded" | "faile
 
 export type StartJobArgs = {
   prompt: string;
-  /** Publicly fetchable URL of the start-frame reference (signed by the caller). */
+  /** Publicly fetchable URL of the first reference image (signed by the caller). */
   imageUrl?: string;
+  /** Ordered, signed reference-image URLs for multi-image editing providers. */
+  imageUrls?: string[];
   /** Publicly fetchable URL of the end frame (start-end-to-video capable models). */
   endImageUrl?: string;
   /** Publicly fetchable URL of a previous clip (video-extend capable models). */
@@ -88,6 +90,8 @@ export type ModelCapabilities = {
   imageToVideo: boolean;
   /** Accepts a reference image for editing / pose-guided generation. */
   referenceImage: boolean;
+  /** Maximum simultaneous reference images accepted by the model. Defaults to one. */
+  maxReferenceImages?: number;
   /** Accepts a second image as the final frame. */
   startEndFrame: boolean;
   /** Accepts a previous clip to continue from (Extend). */

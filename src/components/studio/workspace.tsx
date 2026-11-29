@@ -108,6 +108,8 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [referenceFile, setReferenceFile] = useState<File | null>(null);
+  const [multiReferenceFiles, setMultiReferenceFiles] = useState<File[]>([]);
+  const [multiReferencePreviews, setMultiReferencePreviews] = useState<string[]>([]);
   const [selectedReferenceAssetPath, setSelectedReferenceAssetPath] = useState<string | null>(null);
   const [referencePreview, setReferencePreview] = useState<string | null>(null);
   const [endEnabled, setEndEnabled] = useState(false);
@@ -124,6 +126,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const endInputRef = useRef<HTMLInputElement | null>(null);
+  const multiReferenceInputRef = useRef<HTMLInputElement | null>(null);
   const historyPollBusyRef = useRef(false);
 
   useEffect(() => {
@@ -131,6 +134,8 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     setPrompt(initialPrompt);
     setModelId("");
     setReferenceFile(null);
+    setMultiReferenceFiles([]);
+    setMultiReferencePreviews([]);
     setSelectedReferenceAssetPath(null);
     setReferencePreview(null);
     setEndEnabled(false);
@@ -140,6 +145,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     setMessage(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (endInputRef.current) endInputRef.current.value = "";
+    if (multiReferenceInputRef.current) multiReferenceInputRef.current.value = "";
   }, [tool?.slug, requestedKind, initialPrompt, referencePath]);
 
   useEffect(() => {
@@ -152,8 +158,45 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       if (endPreview) URL.revokeObjectURL(endPreview);
     };
   }, [endPreview]);
+  useEffect(() => {
+    return () => multiReferencePreviews.forEach((url) => URL.revokeObjectURL(url));
+  }, [multiReferencePreviews]);
+
+  function selectMultiReferenceFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const multiEditModel = modelsForKind.find((model) => model.id === "qwen-image-2.1-pro-edit");
+    if (!multiEditModel) {
+      setMessage({ type: "error", text: "Qwen Image 2.1 Pro is not configured on this deployment yet." });
+      return;
+    }
+    const selected = Array.from(files);
+    if (selected.length > 10) {
+      setMessage({ type: "error", text: "Qwen Image 2.1 Pro accepts up to 10 reference images per generation." });
+      return;
+    }
+    const invalid = selected.find((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > config.maxUploadMb * 1024 * 1024);
+    if (invalid) {
+      setMessage({ type: "error", text: !["image/jpeg", "image/png", "image/webp"].includes(invalid.type) ? "Use JPEG, PNG, or WebP reference images." : `${invalid.name} exceeds the ${config.maxUploadMb}MB upload limit.` });
+      return;
+    }
+    multiReferencePreviews.forEach((url) => URL.revokeObjectURL(url));
+    setMultiReferenceFiles(selected);
+    setMultiReferencePreviews(selected.map((file) => URL.createObjectURL(file)));
+    setReferenceFile(null);
+    setSelectedReferenceAssetPath(null);
+    setModelId(multiEditModel.id);
+    setMessage({ type: "info", text: `${selected.length} reference image${selected.length === 1 ? "" : "s"} ready for Qwen Image 2.1 Pro.` });
+  }
+
+  function clearMultiReferences() {
+    multiReferencePreviews.forEach((url) => URL.revokeObjectURL(url));
+    setMultiReferenceFiles([]);
+    setMultiReferencePreviews([]);
+    if (multiReferenceInputRef.current) multiReferenceInputRef.current.value = "";
+  }
 
   function clearReference() {
+    clearMultiReferences();
     setReferenceFile(null);
     setSelectedReferenceAssetPath(null);
     setReferencePreview(null);
@@ -169,6 +212,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       setMessage({ type: "error", text: `This image is larger than the ${config.maxUploadMb}MB upload limit.` });
       return;
     }
+    clearMultiReferences();
     setReferenceFile(file);
     setSelectedReferenceAssetPath(null);
     setReferencePreview(URL.createObjectURL(file));
@@ -210,7 +254,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
         : workflow === "text-to-video"
           ? modelsForKind.find((m) => m.capabilities.textToVideo)
           : workflow === "image-edit" || workflow === "pose"
-            ? modelsForKind.find((m) => m.capabilities.referenceImage)
+            ? modelsForKind.find((m) => m.id === "qwen-image-2.1-pro-edit") ?? modelsForKind.find((m) => m.capabilities.referenceImage)
             : workflow === "video-extension" || workflow === "video-studio"
               ? modelsForKind.find((m) => m.capabilities.videoExtend)
               : undefined;
@@ -232,6 +276,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
   const caps = currentModel?.capabilities;
   const isNsfwModel = currentModel?.provider === "qwen-nsfw-lora";
+  const isMultiReferenceModel = currentModel?.id === "qwen-image-2.1-pro-edit";
   const isVideo = kind === "video";
   const pendingHistoryIds = useMemo(
     () => jobs
@@ -458,6 +503,10 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       setMessage({ type: "error", text: "The generation engine for this tool is not ready. Check the configured provider connection and try again." });
       return;
     }
+    if (multiReferenceFiles.length > 0 && !isMultiReferenceModel) {
+      setMessage({ type: "error", text: "Select Qwen Image 2.1 Pro · Multi-Reference Edit to use multiple uploaded images." });
+      return;
+    }
     if (isNsfwModel && !sensitiveConsent) {
       setGateOpen(true);
       return;
@@ -470,7 +519,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       setMessage({ type: "error", text: `${currentModel.label} does not accept LoRA adapters — remove them or switch to a LoRA-capable engine.` });
       return;
     }
-    if (tool?.needsReference && !referenceFile && !selectedReferenceAssetPath) {
+    if (tool?.needsReference && !referenceFile && !selectedReferenceAssetPath && multiReferenceFiles.length === 0) {
       setMessage({ type: "error", text: `Upload a reference image before using ${tool.name}.` });
       return;
     }
@@ -492,8 +541,12 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     setMessage(null);
     try {
       let referenceAssetPath: string | undefined = selectedReferenceAssetPath || undefined;
+      let referenceAssetPaths: string[] | undefined;
       let endAssetPath: string | undefined;
-      if (referenceFile) referenceAssetPath = await uploadOne(referenceFile);
+      if (multiReferenceFiles.length > 0) {
+        referenceAssetPaths = await Promise.all(multiReferenceFiles.map((file) => uploadOne(file)));
+        referenceAssetPath = referenceAssetPaths[0];
+      } else if (referenceFile) referenceAssetPath = await uploadOne(referenceFile);
       if (endEnabled && endFile) endAssetPath = await uploadOne(endFile);
 
       const response = await fetch("/api/generations", {
@@ -504,6 +557,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
           prompt,
           settings: buildSettings(),
           referenceAssetPath,
+          referenceAssetPaths,
           endAssetPath,
           sensitiveConsent: sensitive ? sensitiveConsent || undefined : undefined,
           toolSlug: tool?.slug,
@@ -914,7 +968,36 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                   </div>
                 )}
 
-                {(isVideo ? caps?.imageToVideo : caps?.referenceImage) ? (
+                {isMultiReferenceModel && (
+                  <div className="mt-3 space-y-3 rounded-2xl border border-lime/20 bg-lime/[.035] p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-semibold text-white/90">Multi-reference image editing</p>
+                        <p className="mt-1 text-[10px] text-dim">Upload up to 10 images. The model combines them using your prompt.</p>
+                      </div>
+                      <span className="rounded-full bg-lime/10 px-2.5 py-1 text-[10px] font-semibold text-lime">{multiReferenceFiles.length}/10</span>
+                    </div>
+                    {multiReferenceFiles.length > 0 && (
+                      <div className="grid grid-cols-5 gap-2">
+                        {multiReferencePreviews.map((src, index) => (
+                          <div key={`${multiReferenceFiles[index]?.name}-${index}`} className="relative aspect-square overflow-hidden rounded-xl border border-white/10">
+                            <Image src={src} alt={`Reference ${index + 1}`} fill unoptimized className="object-cover" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex gap-2">
+                      <label htmlFor="multi-reference-images" className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 px-3 py-3 text-xs text-white/80 hover:border-lime/40">
+                        <UploadCloud size={15} className="text-lime" /> {multiReferenceFiles.length ? "Replace reference images" : "Upload reference images"}
+                        <input id="multi-reference-images" ref={multiReferenceInputRef} type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(event) => selectMultiReferenceFiles(event.target.files)} className="hidden" />
+                      </label>
+                      {multiReferenceFiles.length > 0 && <button type="button" onClick={clearMultiReferences} className="btn-ghost !px-3">Clear</button>}
+                    </div>
+                    <p className="text-[10px] text-dim">JPEG / PNG / WebP · up to {config.maxUploadMb}MB each · non-explicit editing only</p>
+                  </div>
+                )}
+
+                {(isVideo ? caps?.imageToVideo : caps?.referenceImage) && !isMultiReferenceModel ? (
                   <div className="mt-3">
                     {(!endEnabled || inputSlot === "start") && (referenceFile || selectedReferenceAssetPath ? (
                       <div className="flex items-center gap-3 rounded-2xl border border-line bg-white/[0.03] p-3">
@@ -1000,11 +1083,11 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       </div>
                     )}
                   </div>
-                ) : (
+                ) : !isMultiReferenceModel ? (
                   <p className="mt-3 rounded-xl border border-line bg-white/[0.02] px-3.5 py-2.5 text-[10px] text-dim">
                     {isVideo ? `${currentModel?.label} is a text-to-video model — reference images are not supported.` : `${currentModel?.label} is a text-to-image model — reference editing is not supported.`}
                   </p>
-                )}
+                ) : null}
               </div>
 
               {/* Prompt */}
