@@ -4,9 +4,9 @@ import { ArrowUpRight, Image, Video, ShieldCheck } from "lucide-react";
 
 const groups = [
   { title: "Create", links: [{href:"/studio",label:"Creative studio"},{href:"/tools",label:"Explore tools"},{href:"/templates",label:"Templates"},{href:"/workflows",label:"Workflows"}] },
-  { title: "Your workspace", links: [{href:"/studio/library",label:"Creative library"},{href:"/tasks",label:"Generation history"},{href:"/credits",label:"Credits & plans"},{href:"/profile",label:"Account"}] },
+  { title: "Your workspace", links: [{href:"/studio/library",label:"Creative library"},{href:"/jobs",label:"Generation history"},{href:"/pricing",label:"Pricing & credits"},{href:"/account",label:"Account"}] },
   { title: "Platform", links: [{href:"/api-access",label:"Developer API"},{href:"/chat",label:"Creative assistant"},{href:"/characters",label:"Characters"},{href:"/cases",label:"Projects"}] },
-  { title: "Company & policy", links: [{href:"/legal/terms",label:"Terms of service"},{href:"/legal/privacy",label:"Privacy policy"}] },
+  { title: "Company & policy", links: [{href:"/help",label:"Help center"},{href:"/legal/terms",label:"Terms of service"},{href:"/legal/privacy",label:"Privacy policy"},{href:"/refund-policy",label:"Refund policy"},{href:"/acceptable-use",label:"Acceptable use & safety"}] },
 ];
 
 export function Footer() {
