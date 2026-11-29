@@ -11,7 +11,11 @@ export type TemplateCategory =
   | "Romance"
   | "Fitness"
   | "Fantasy"
-  | "Product";
+  | "Product"
+  | "Portrait"
+  | "Landscape"
+  | "Anime"
+  | "Editorial";
 
 export type TemplatePreset = {
   id: string;
@@ -32,6 +36,10 @@ export const TEMPLATE_CATEGORIES: TemplateCategory[] = [
   "Fitness",
   "Fantasy",
   "Product",
+  "Portrait",
+  "Landscape",
+  "Anime",
+  "Editorial",
 ];
 
 export const TEMPLATES: TemplatePreset[] = [
@@ -192,6 +200,38 @@ export const TEMPLATES: TemplatePreset[] = [
     prompt:
       "Product launch video for a futuristic sneaker, floating rotation, gradient studio backdrop, punchy light streaks, synchronized beat-driven sound design",
     badge: "New",
+  },
+  {
+    id: "studio-portrait",
+    name: "Studio Portrait",
+    category: "Portrait",
+    kind: "image",
+    tool: "text-to-image",
+    prompt: "A refined studio portrait with natural skin texture, soft directional key light, subtle background separation, confident expression and premium editorial retouching.",
+  },
+  {
+    id: "coastal-landscape",
+    name: "Coastal Dusk",
+    category: "Landscape",
+    kind: "image",
+    tool: "text-to-image",
+    prompt: "A cinematic coastal landscape at blue hour, layered distant cliffs, reflective water, delicate atmospheric haze and a restrained cool color grade.",
+  },
+  {
+    id: "anime-key-visual",
+    name: "Anime Key Visual",
+    category: "Anime",
+    kind: "image",
+    tool: "text-to-image",
+    prompt: "A polished original anime key visual with expressive character design, dynamic composition, detailed environment, clean linework and cinematic light.",
+  },
+  {
+    id: "editorial-cover",
+    name: "Editorial Cover",
+    category: "Editorial",
+    kind: "image",
+    tool: "text-to-image",
+    prompt: "A high-end editorial cover concept with a strong central subject, sculptural lighting, sophisticated color blocking, deliberate negative space and luxury magazine art direction.",
   },
   {
     id: "skincare-bloom",
