@@ -255,7 +255,6 @@ export async function PATCH(request: Request, context: Context) {
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in to update this generation." }, { status: 401 });
-  if (!(await hasAgeAssurance(user.id))) return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Complete NEXORA's 18+ age verification before using the studio." }, { status: 403 });
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (parsed.data.favorite !== undefined) patch.favorite = parsed.data.favorite;
