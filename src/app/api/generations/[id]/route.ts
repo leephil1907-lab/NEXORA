@@ -39,7 +39,7 @@ function trustedSource(source: string): { ok: boolean; bytes?: Buffer; mime?: st
   }
   try {
     const parsed = new URL(source);
-    const customHosts = [process.env.NEXORA_IMAGE_ENDPOINT, process.env.NEXORA_LLM_ENDPOINT, process.env.NEXORA_QWEN_IMAGE_BASE_URL, process.env.NEXORA_WAN_BASE_URL]
+    const customHosts = [process.env.NEXORA_IMAGE_ENDPOINT, process.env.NEXORA_LLM_ENDPOINT, process.env.NEXORA_QWEN_IMAGE_BASE_URL, process.env.NEXORA_QWEN_NSFW_BASE_URL, process.env.NEXORA_WAN_BASE_URL]
       .filter(Boolean)
       .map((u) => { try { return new URL(u as string).hostname; } catch { return ""; } })
       .filter(Boolean);
@@ -48,7 +48,9 @@ function trustedSource(source: string): { ok: boolean; bytes?: Buffer; mime?: st
       (parsed.hostname === "generativelanguage.googleapis.com" ||
         customHosts.includes(parsed.hostname) ||
         parsed.hostname.endsWith(".aliyuncs.com") ||
-        parsed.hostname.endsWith(".qwencloudapi.com"));
+        parsed.hostname.endsWith(".qwencloudapi.com") ||
+        parsed.hostname === "sexybaron69-nsfw-lora-qwen-image-2-1-demo.hf.space" ||
+        parsed.hostname.endsWith(".hf.space"));
     return { ok };
   } catch {
     return { ok: false };
