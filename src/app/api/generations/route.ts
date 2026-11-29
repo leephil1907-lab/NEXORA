@@ -90,7 +90,9 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid generation request.", details: parsed.error.flatten() }, { status: 422 });
   }
-  const { kind, prompt, settings, referenceAssetPath, endAssetPath, videoAssetPath, extendedFrom, sensitiveConsent, loras } = parsed.data;
+  const { kind, prompt, settings, referenceAssetPath, referenceAssetPaths, endAssetPath, videoAssetPath, extendedFrom, sensitiveConsent, loras } = parsed.data;
+  const inputAssetPaths = referenceAssetPaths?.length ? referenceAssetPaths : referenceAssetPath ? [referenceAssetPath] : [];
+  const primaryReferencePath = inputAssetPaths[0];
   const toolSlug = (parsed.data as { toolSlug?: string }).toolSlug;
   const loraRefs = sanitizeLoraRefs(loras);
 
@@ -112,10 +114,16 @@ export async function POST(request: Request) {
   if (loraRefs.length > 0 && !model.capabilities.loras) {
     return NextResponse.json({ error: `${model.label} does not accept LoRA adapters. Switch to FLUX.1 Dev [LoRA] (image) or LTX-Video (video).` }, { status: 400 });
   }
-  if (!model.capabilities.imageToVideo && !model.capabilities.referenceImage && (referenceAssetPath || endAssetPath)) {
+  if (inputAssetPaths.length > (model.capabilities.maxReferenceImages ?? 1)) {
+    return NextResponse.json({ error: `${model.label} accepts up to ${model.capabilities.maxReferenceImages ?? 1} reference image(s).` }, { status: 400 });
+  }
+  if (model.provider === "qwen-image" && inputAssetPaths.length > 0 && settings.sensitive) {
+    return NextResponse.json({ code: "SENSITIVE_REFERENCE_EDIT_DISABLED", error: "Sensitive-content generation is disabled for uploaded-image editing." }, { status: 403 });
+  }
+  if (!model.capabilities.imageToVideo && !model.capabilities.referenceImage && (inputAssetPaths.length > 0 || endAssetPath)) {
     return NextResponse.json({ error: `${model.label} does not accept reference images.` }, { status: 400 });
   }
-  if (endAssetPath && !referenceAssetPath) {
+  if (endAssetPath && !primaryReferencePath) {
     return NextResponse.json({ error: "An end frame requires a start frame." }, { status: 400 });
   }
   if (!model.capabilities.startEndFrame && endAssetPath) {
@@ -243,7 +251,7 @@ export async function POST(request: Request) {
       kind,
       prompt,
       aspect_ratio: settings.aspectRatio,
-      reference_asset_path: referenceAssetPath || null,
+      reference_asset_path: primaryReferencePath || null,
       status: "queued",
       provider: model.provider,
       model_id: model.id,
@@ -270,6 +278,7 @@ export async function POST(request: Request) {
     const providerJob = await startProviderJob({
       prompt,
       imageUrl: referenceImageUrl,
+      imageUrls: referenceImageUrls.length > 1 ? referenceImageUrls : undefined,
       endImageUrl,
       videoUrl,
       loras: loraRefs.length > 0 ? loraRefs : undefined,
