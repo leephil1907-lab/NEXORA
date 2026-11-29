@@ -18,6 +18,9 @@ export const generationSettingsSchema = z.object({
   guidance: z.number().min(1).max(10),
   audio: z.boolean(),
   sensitive: z.boolean(),
+  nsfwLoraStrength: z.number().min(0).max(1.5).optional(),
+  nsfwSteps: z.number().int().min(10).max(40).optional(),
+  nsfwSeed: z.number().int().min(-1).max(2147483647).optional(),
 });
 
 export const generationRequestSchema = z.object({
