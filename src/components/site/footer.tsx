@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
-import { ArrowUpRight, Image, Video, Layers, Workflow, Library, CreditCard, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Image, Video, ShieldCheck } from "lucide-react";
 
 const groups = [
   { title: "Create", links: [{href:"/studio",label:"Creative studio"},{href:"/tools",label:"Explore tools"},{href:"/templates",label:"Templates"},{href:"/workflows",label:"Workflows"}] },
