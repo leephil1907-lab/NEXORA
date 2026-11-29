@@ -164,6 +164,11 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
   function selectMultiReferenceFiles(files: FileList | null) {
     if (!files?.length) return;
+    const multiEditModel = modelsForKind.find((model) => model.id === "qwen-image-2.1-pro-edit");
+    if (!multiEditModel) {
+      setMessage({ type: "error", text: "Qwen Image 2.1 Pro is not configured on this deployment yet." });
+      return;
+    }
     const selected = Array.from(files);
     if (selected.length > 10) {
       setMessage({ type: "error", text: "Qwen Image 2.1 Pro accepts up to 10 reference images per generation." });
@@ -179,7 +184,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     setMultiReferencePreviews(selected.map((file) => URL.createObjectURL(file)));
     setReferenceFile(null);
     setSelectedReferenceAssetPath(null);
-    setModelId("qwen-image-2.1-pro-edit");
+    setModelId(multiEditModel.id);
     setMessage({ type: "info", text: `${selected.length} reference image${selected.length === 1 ? "" : "s"} ready for Qwen Image 2.1 Pro.` });
   }
 
