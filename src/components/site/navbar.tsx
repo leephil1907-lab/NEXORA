@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Logo } from "@/components/ui/logo";
 import {
   ArrowUpRight, ChevronDown, Clapperboard, CreditCard, Image as ImageIcon,
@@ -30,7 +30,7 @@ export function Navbar() {
   const [account, setAccount] = useState<{ name: string; email: string } | null>(null);
   const [openMenu, setOpenMenu] = useState<"create" | "templates" | "account" | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +62,7 @@ export function Navbar() {
     setAccount(null); setOpenMenu(null); window.location.href = "/";
   }
   const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
-  const menuButton = (key: "create" | "templates" | "account", label: string, icon?: React.ComponentType<{size?:number}>) => {
+  const menuButton = (key: "create" | "templates" | "account", label: string, icon?: ComponentType<{size?:number}>) => {
     const Icon = icon;
     return <button type="button" onClick={() => setOpenMenu(openMenu === key ? null : key)} aria-expanded={openMenu === key} aria-haspopup="true" className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${openMenu === key || (key === "templates" && active("/templates")) ? "bg-white/[.08] text-white" : "text-zinc-300 hover:bg-white/[.05] hover:text-white"}`}>{Icon ? <Icon size={14}/> : null}{label}<ChevronDown size={12} className="text-zinc-500"/></button>;
   };
