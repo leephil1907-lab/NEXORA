@@ -59,6 +59,11 @@ export function AgeGate() {
       });
       const data = await response.json().catch(() => ({})) as { error?: string; verified?: boolean };
       if (!response.ok || data.verified !== true) throw new Error(data.error || "Your age confirmation could not be saved.");
+      const next = new URLSearchParams(window.location.search).get("next");
+      if (next && next.startsWith("/") && !next.startsWith("//")) {
+        window.location.replace(next);
+        return;
+      }
       setShow(false);
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : "Your age confirmation could not be saved. Try again.");
