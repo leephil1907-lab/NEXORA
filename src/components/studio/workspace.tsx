@@ -1253,7 +1253,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                     <button
                       type="button"
                       role="switch"
-                      aria-checked={sensitive}
+                      aria-checked={sensitive || isNsfwModel}
                       disabled={!config.sensitiveEnabled || isNsfwModel}
                       onClick={() => {
                         if (sensitive) {
@@ -1266,13 +1266,13 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       }}
                       className={cn(
                         "relative h-6 w-11 rounded-full transition-colors duration-200",
-                        sensitive ? "bg-rose" : "bg-white/12",
-                        !config.sensitiveEnabled && "cursor-not-allowed opacity-40"
+                        sensitive || isNsfwModel ? "bg-rose" : "bg-white/12",
+                        (!config.sensitiveEnabled || isNsfwModel) && "cursor-not-allowed opacity-40"
                       )}
                     >
                       <span className={cn(
                         "absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-200",
-                        sensitive ? "translate-x-[22px]" : "translate-x-0.5"
+                        sensitive || isNsfwModel ? "translate-x-[22px]" : "translate-x-0.5"
                       )} />
                     </button>
                   </div>
