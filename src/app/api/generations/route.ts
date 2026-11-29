@@ -8,6 +8,7 @@ import { generationRequestSchema } from "@/lib/generations/schema";
 import { getModel, isLegacyModel, startProviderJob, providerReady, ProviderNotConfiguredError } from "@/lib/providers";
 import { creditCost, costBreakdown } from "@/lib/generations/pricing";
 import { sanitizeLoraRefs } from "@/lib/lora";
+import { hasValidAgeCookie } from "@/lib/server/age-cookie";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -21,19 +22,13 @@ function sensitiveEnabled(): boolean {
 }
 
 export async function GET(request: Request) {
+  if (!hasValidAgeCookie(request)) return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Confirm that you are 18 or older before accessing NEXORA." }, { status: 403 });
   let supabase;
   try { supabase = await createClient(); } catch {
     return NextResponse.json({ error: "Authentication service is unavailable." }, { status: 503 });
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in to view your generations." }, { status: 401 });
-  const ageAdmin = createAdminClient();
-  const { data: ageProfile, error: ageProfileError } = await ageAdmin.from("profiles")
-    .select("age_verified_at").eq("id", user.id).single();
-  if (ageProfileError || !ageProfile?.age_verified_at) {
-    return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Complete NEXORA's 18+ age verification before using this feature." }, { status: 403 });
-  }
-
 
   const url = new URL(request.url);
   const limit = Math.min(30, Math.max(1, Number.parseInt(url.searchParams.get("limit") || "12", 10) || 12));
@@ -80,6 +75,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!hasValidAgeCookie(request)) return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Confirm that you are 18 or older before creating generations or spending credits." }, { status: 403 });
   const ipLimit = rateLimit("gen:ip", clientIp(request), 30, 60_000);
   if (!ipLimit.ok) return tooManyResponse(ipLimit.retryAfterSeconds, "generation requests");
   let body: unknown;
@@ -166,10 +162,8 @@ export async function POST(request: Request) {
   if (!userLimit.ok) return tooManyResponse(userLimit.retryAfterSeconds, "generation requests");
   const ageAdmin = createAdminClient();
   const { data: ageProfile, error: ageProfileError } = await ageAdmin.from("profiles")
-    .select("age_verified_at, suspended_at, suspended_reason").eq("id", user.id).single();
-  if (ageProfileError || !ageProfile?.age_verified_at) {
-    return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Complete NEXORA's 18+ age verification before using this feature." }, { status: 403 });
-  }
+    .select("suspended_at, suspended_reason").eq("id", user.id).single();
+  if (ageProfileError) return NextResponse.json({ error: "Could not verify account status." }, { status: 503 });
   if (ageProfile.suspended_at) {
     await writeAudit({ actorId: user.id, action: "suspended_user_blocked", targetType: "generation", detail: { reason: ageProfile.suspended_reason ?? null } });
     return NextResponse.json({
