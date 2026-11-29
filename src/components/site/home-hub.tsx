@@ -1,121 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, Boxes, Camera, Check, Clapperboard, Image as ImageIcon, Paintbrush, PanelsTopLeft, Shirt, UserRound,
-  Layers, Play, ShieldAlert, Sparkles, Wand2,
+  ArrowRight, ArrowUpRight, Boxes, Camera, Clapperboard, Image as ImageIcon, Paintbrush, PanelsTopLeft, Shirt, UserRound,
+  Layers, Play, Sparkles, Wand2,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import { HoverLift, Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
 import { TEMPLATES } from "@/lib/tools/templates";
 import { TOOLS } from "@/lib/tools/registry";
 
-
-const AGE_KEY = "nexora-age-gate";
-
-type AgeGate = { over18: boolean; respect: boolean; time: string };
-
-function readAgeGate(): AgeGate | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(AGE_KEY);
-    return raw ? (JSON.parse(raw) as AgeGate) : null;
-  } catch {
-    return null;
-  }
-}
-
-function AgeGateOverlay() {
-  const [ready, setReady] = useState(false);
-  const [show, setShow] = useState(false);
-  const [over18, setOver18] = useState(false);
-  const [respect, setRespect] = useState(false);
-
-  useEffect(() => {
-    setReady(true);
-    setShow(!readAgeGate());
-  }, []);
-
-  if (!ready || !show) return null;
-
-  const canEnter = over18 && respect;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/[0.82] p-5 backdrop-blur-sm"
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 16, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-md rounded-[1.75rem] border border-lime/25 bg-[#0d1424] p-8 shadow-2xl"
-      >
-        <div className="flex items-center gap-3">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl border border-lime/30 bg-lime/15 text-lime">
-            <ShieldAlert size={22} />
-          </div>
-          <div>
-            <h2 className="font-display text-xl font-extrabold tracking-tight text-white">
-              Confirm you&apos;re 18+
-            </h2>
-            <p className="text-xs text-muted">NEXORA hosts adult-creative tools and content.</p>
-          </div>
-        </div>
-
-        <div className="mt-6 space-y-3">
-          <button
-            type="button"
-            onClick={() => setOver18((value) => !value)}
-            className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors duration-200 ${
-              over18 ? "border-lime/40 bg-lime/10" : "border-line bg-white/[0.02] hover:border-white/15"
-            }`}
-          >
-            <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border ${over18 ? "border-lime bg-lime text-ink" : "border-white/15 text-transparent"}`}>
-              <Check size={12} strokeWidth={3} />
-            </span>
-            <span className="text-sm font-medium text-white">I confirm that I am 18 years or older.</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRespect((value) => !value)}
-            className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors duration-200 ${
-              respect ? "border-lime/40 bg-lime/10" : "border-line bg-white/[0.02] hover:border-white/15"
-            }`}
-          >
-            <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border ${respect ? "border-lime bg-lime text-ink" : "border-white/15 text-transparent"}`}>
-              <Check size={12} strokeWidth={3} />
-            </span>
-            <span className="text-sm font-medium text-white">I agree to follow the rules and use the platform respectfully.</span>
-          </button>
-        </div>
-
-        <button
-          type="button"
-          disabled={!canEnter}
-          onClick={() => {
-            window.localStorage.setItem(AGE_KEY, JSON.stringify({ over18: true, respect: true, time: new Date().toISOString() }));
-            setShow(false);
-          }}
-          className={`btn-primary mt-6 h-12 w-full text-sm ${!canEnter ? "cursor-not-allowed opacity-40" : ""}`}
-        >
-          Continue to NEXORA
-        </button>
-
-        <p className="mt-4 text-center text-[10px] leading-relaxed text-dim">
-          By entering, you confirm you&apos;re 18+ and agree to use the platform respectfully.{" "}
-          <Link href="/legal/terms" className="text-lime/80 hover:text-lime">Terms</Link> ·{" "}
-          <Link href="/legal/privacy" className="text-lime/80 hover:text-lime">Privacy</Link>
-        </p>
-      </motion.div>
-    </motion.div>
-  );
-}
 
 type ToolCard = {
   slug: string;
@@ -246,7 +140,6 @@ export function HomeHub() {
 
   return (
     <>
-      <AgeGateOverlay />
       <main className="mx-auto w-full max-w-[1480px] px-4 pb-12 pt-6 sm:px-6 lg:px-8">
         <section className="relative overflow-hidden rounded-[2rem] border border-line bg-[#101827]">
           <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full bg-lime/10 blur-3xl" />

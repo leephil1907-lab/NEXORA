@@ -18,6 +18,7 @@ import {
   AdminPanel, ConfigScreen, CreditsPanel, JobView, LibraryGrid, LibraryTabs,
   SensitiveGate, SignedOutScreen, type LibraryFilter
 } from "@/components/studio/panels";
+import { ModerationPanel } from "@/components/studio/moderation";
 import type { AdminUser, AppConfig, CatalogModelPublic, Job } from "@/lib/generations/types";
 import type { GenerationSettingsSnapshot } from "@/lib/generations/types";
 import type { ToolEntry } from "@/lib/tools/registry";
@@ -495,6 +496,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
           referenceAssetPath,
           endAssetPath,
           sensitiveConsent: sensitive ? sensitiveConsent || undefined : undefined,
+          toolSlug: tool?.slug,
           loras: loras.length > 0 ? loras : undefined,
         })
       });
@@ -1468,6 +1470,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
             <section className="glass-strong rounded-3xl p-5 sm:p-7">
               <AdminPanel users={adminUsers} busy={adminBusy} onSubmit={adjustCredits} />
               {adminMessage && <p className={cn("mt-4 rounded-xl border px-4 py-3 text-xs", adminMessage.includes("applied") ? "border-mint/25 bg-mint/10 text-mint" : "border-rose/25 bg-rose/10 text-rose")}>{adminMessage}</p>}
+              <ModerationPanel />
             </section>
           )}
 

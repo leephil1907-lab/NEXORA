@@ -22,6 +22,7 @@ export const generationSettingsSchema = z.object({
 
 export const generationRequestSchema = z.object({
   kind: z.enum(["image", "video"]),
+  toolSlug: z.string().trim().max(60).optional(),
   prompt: z.string().trim().min(3).max(2500),
   settings: generationSettingsSchema,
   referenceAssetPath: z.string().min(1).max(500).optional(),

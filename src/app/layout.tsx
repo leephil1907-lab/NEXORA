@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ScrollProgress } from "@/components/site/motion";
+import { AgeGate } from "@/components/site/age-gate";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap" });
@@ -19,13 +20,20 @@ export const metadata: Metadata = {
     title: "NEXORA — Image & Video Studio",
     description: "Photorealistic images. Cinematic video. Real model inference with auditable jobs and transparent credit accounting.",
     type: "website"
-  }
+  },
+  manifest: "manifest.webmanifest",
+  appleWebApp: { capable: true, title: "NEXORA", statusBarStyle: "black-translucent" }
+};
+
+export const viewport = {
+  themeColor: "#0a0913",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body className={`${manrope.variable} ${spaceGrotesk.variable} font-sans antialiased`}>
+        <AgeGate />
         <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           <div className="absolute inset-0 bg-ink" />
           <div className="absolute inset-0 grid-lines opacity-50" />

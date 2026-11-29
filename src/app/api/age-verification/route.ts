@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { clientIp, rateLimit, tooManyResponse } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -46,6 +47,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const ipLimit = rateLimit("age:ip", clientIp(request), 10, 60_000);
+  if (!ipLimit.ok) return tooManyResponse(ipLimit.retryAfterSeconds, "verification attempts");
   let user;
   try { user = await signedInUser(); } catch {
     return NextResponse.json({ error: "Authentication service is unavailable." }, { status: 503 });

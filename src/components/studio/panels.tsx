@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
-  AlertTriangle, ArrowUpRight, Check, CheckCircle2, Clock3, Download, Film,
+  AlertTriangle, ArrowUpRight, Check, CheckCircle2, Clock3, Download, Film, Flag,
   Image as ImageIcon, LoaderCircle, Plus, Settings2, Sparkles, ShieldAlert,
   Star, ThumbsDown, ThumbsUp, Timer, X
 } from "lucide-react";
@@ -179,6 +179,29 @@ export function JobView({
               <Download size={15} />
             </a>
           )}
+          <button
+            type="button"
+            className="btn-ghost !p-2 hover:!text-rose"
+            aria-label="Report this generation"
+            title="Report this generation to NEXORA moderation"
+            onClick={async () => {
+              const reason = window.prompt("Report this generation — describe the problem (3+ characters):");
+              if (!reason || reason.trim().length < 3) return;
+              const details = window.prompt("Extra details (optional):") ?? undefined;
+              try {
+                const res = await fetch("/api/reports", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ generationId: job.id, reason: reason.trim(), details: details?.trim() || undefined }),
+                });
+                alert(res.ok ? "Report filed. NEXORA moderation will review it." : "The report could not be filed right now.");
+              } catch {
+                alert("The report could not be filed right now.");
+              }
+            }}
+          >
+            <Flag size={15} />
+          </button>
         </div>
       </div>
 

@@ -34,13 +34,15 @@ const sections: LegalSection[] = [
   {
     heading: "5. Retention",
     paragraphs: [
-      "Jobs, credits and media remain on your account until you delete them or your account is removed. Ledger entries are retained as needed for accounting integrity. Backup copies follow the retention schedules of our infrastructure providers."
+      "Jobs, credits and media remain on your account until you delete them or your account is removed. Credit ledger entries are append-only while your account exists, so your balance history stays auditable.",
+      "When you delete your account, NEXORA immediately erases your generations, uploaded reference images, stored output media, credit ledger entries, reports and profile — and removes your login. This is a hard deletion, not a deactivation. Encrypted backups may retain copies for up to 30 days before they rotate out."
     ]
   },
   {
     heading: "6. Your rights",
     paragraphs: [
-      "Depending on your jurisdiction, you may have rights to access, correct, export, or delete your personal data, and to object to certain processing. You can exercise these by contacting support from your account email. You may also delete unsubmitted reference uploads directly from the studio."
+      "Depending on your jurisdiction, you may have rights to access, correct, export, or delete your personal data, and to object to certain processing. You can exercise these by contacting support from your account email. You may also delete unsubmitted reference uploads directly from the studio.",
+      "Deletion is self-service: Profile → \"Delete my account and data\" erases everything listed in section 5 after a typed confirmation. For an export of your data before deletion, contact support from your account email and we will provide it within 30 days."
     ]
   },
   {

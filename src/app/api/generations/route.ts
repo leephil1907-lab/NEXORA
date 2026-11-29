@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { clientIp, rateLimit, tooManyResponse } from "@/lib/server/rate-limit";
+import { screenPrompt, screenErrorMessage } from "@/lib/server/prompt-screen";
+import { writeAudit } from "@/lib/server/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generationRequestSchema } from "@/lib/generations/schema";
 import { getModel, isLegacyModel, startProviderJob, providerReady, ProviderNotConfiguredError } from "@/lib/providers";
@@ -77,6 +80,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const ipLimit = rateLimit("gen:ip", clientIp(request), 30, 60_000);
+  if (!ipLimit.ok) return tooManyResponse(ipLimit.retryAfterSeconds, "generation requests");
   let body: unknown;
   try { body = await request.json(); } catch {
     return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
@@ -86,6 +91,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid generation request.", details: parsed.error.flatten() }, { status: 422 });
   }
   const { kind, prompt, settings, referenceAssetPath, endAssetPath, videoAssetPath, extendedFrom, sensitiveConsent, loras } = parsed.data;
+  const toolSlug = (parsed.data as { toolSlug?: string }).toolSlug;
   const loraRefs = sanitizeLoraRefs(loras);
 
   const model = getModel(settings.modelId);
@@ -145,11 +151,41 @@ export async function POST(request: Request) {
   }
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Sign in to create media." }, { status: 401 });
+  const userLimit = rateLimit("gen:user", user.id, 12, 60_000);
+  if (!userLimit.ok) return tooManyResponse(userLimit.retryAfterSeconds, "generation requests");
   const ageAdmin = createAdminClient();
   const { data: ageProfile, error: ageProfileError } = await ageAdmin.from("profiles")
-    .select("age_verified_at").eq("id", user.id).single();
+    .select("age_verified_at, suspended_at, suspended_reason").eq("id", user.id).single();
   if (ageProfileError || !ageProfile?.age_verified_at) {
     return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Complete NEXORA's 18+ age verification before using this feature." }, { status: 403 });
+  }
+  if (ageProfile.suspended_at) {
+    await writeAudit({ actorId: user.id, action: "suspended_user_blocked", targetType: "generation", detail: { reason: ageProfile.suspended_reason ?? null } });
+    return NextResponse.json({
+      code: "ACCOUNT_SUSPENDED",
+      error: "This account is suspended and cannot run generations. Contact support to appeal.",
+    }, { status: 403 });
+  }
+  if (toolSlug) {
+    const { data: toolOverride } = await ageAdmin.from("tool_overrides").select("disabled, reason").eq("slug", toolSlug).maybeSingle();
+    if (toolOverride?.disabled) {
+      return NextResponse.json({
+        code: "TOOL_DISABLED",
+        error: `This tool is temporarily disabled by NEXORA moderation${toolOverride.reason ? ` — ${toolOverride.reason}` : "."}`,
+      }, { status: 403 });
+    }
+  }
+  const screen = screenPrompt(prompt);
+  if (!screen.ok) {
+    await writeAudit({
+      actorId: user.id, action: "prompt_blocked", targetType: "prompt", targetId: screen.category,
+      detail: { category: screen.category, prompt: prompt.slice(0, 300), tool: settings.modelId },
+    });
+    return NextResponse.json({
+      code: "PROHIBITED_CONTENT",
+      category: screen.category,
+      error: screenErrorMessage(screen.category),
+    }, { status: 422 });
   }
 
 

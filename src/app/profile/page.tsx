@@ -20,6 +20,37 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [generationCount, setGenerationCount] = useState<number | null>(null);
   const [state, setState] = useState<"loading" | "signed-out" | "ready">("loading");
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
+  async function deleteAccount() {
+    const typed = window.prompt('This permanently deletes your generations, uploads, credits and account. Type "DELETE" to confirm:');
+    if (typed !== "DELETE") return;
+    setDeleteBusy(true);
+    setDeleteError("");
+    try {
+      const res = await fetch("/api/account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: "DELETE" }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setDeleteError(body.error || "Account deletion failed.");
+        return;
+      }
+      try {
+        await createClient().auth.signOut();
+      } catch {
+        /* session already gone */
+      }
+      window.location.href = "/";
+    } catch {
+      setDeleteError("Account deletion failed — check your connection and try again.");
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
 
   const load = useCallback(async () => {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
@@ -166,6 +197,26 @@ export default function ProfilePage() {
               <Sparkles size={11} className="text-lime" />
               Credits are consumed only on real provider runs and refunded automatically on failure.
             </p>
+
+            <section className="mt-8 rounded-2xl border border-rose/25 bg-rose/[0.04] p-5">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-rose">
+                <ShieldCheck size={14} /> Data & account deletion
+              </h2>
+              <p className="mt-2 text-[11px] leading-relaxed text-muted">
+                Deleting your account removes your generations, uploaded references, stored media and credits immediately,
+                and erases your profile and login. See the{" "}
+                <Link href="/legal/privacy" className="text-lime hover:underline">privacy policy</Link> for retention details.
+              </p>
+              {deleteError && <p className="mt-2 rounded-xl border border-rose/30 bg-rose/10 px-3.5 py-2 text-[11px] text-rose">{deleteError}</p>}
+              <button
+                type="button"
+                onClick={deleteAccount}
+                disabled={deleteBusy}
+                className="mt-3 rounded-xl border border-rose/40 px-4 py-2.5 text-xs font-semibold text-rose transition-colors hover:bg-rose/10 disabled:opacity-50"
+              >
+                {deleteBusy ? "Deleting…" : "Delete my account and data"}
+              </button>
+            </section>
           </>
         )}
       </main>
