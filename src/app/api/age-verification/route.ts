@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAgeCookieToken, AGE_COOKIE_NAME, ageCookieOptions, hasValidAgeCookie } from "@/lib/server/age-cookie";
 import { clientIp, rateLimit, tooManyResponse } from "@/lib/server/rate-limit";
+import { isSameOriginRequest } from "@/lib/server/origin";
 
 export const runtime = "nodejs";
 
@@ -19,15 +20,8 @@ export async function POST(request: Request) {
   const ipLimit = rateLimit("age:ip", clientIp(request), 10, 60_000);
   if (!ipLimit.ok) return tooManyResponse(ipLimit.retryAfterSeconds, "age confirmation attempts");
 
-  const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== new URL(request.url).origin) {
-        return NextResponse.json({ error: "Cross-origin age confirmation is not accepted." }, { status: 403 });
-      }
-    } catch {
-      return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
-    }
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Cross-origin age confirmation is not accepted." }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null) as {
