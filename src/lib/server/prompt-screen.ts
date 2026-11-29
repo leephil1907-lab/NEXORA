@@ -52,12 +52,12 @@ export function screenPrompt(text: string): ScreenResult {
 
 export function screenReferenceEditPrompt(text: string): ScreenResult {
   const blocked = [
-    "erotic", "pornographic", "sexualized", "sexualised", "sexually explicit", "seductive",
+    "erotic", "pornographic", "sexualized", "sexualised", "sexually explicit", "seductive", "sexy",
     "lingerie", "underwear", "bra", "panties", "topless", "nude", "naked", "cleavage",
     "fetish", "provocative", "nsfw", "make her sexy", "make him sexy",
   ];
   const normalized = ` ${text.toLowerCase().replace(/[\s_]+/g, " ")} `;
-  return blocked.some((phrase) => normalized.includes(phrase))
+  return blocked.some((phrase) => phrase.includes(" ") ? normalized.includes(phrase) : new RegExp(`\\b${phrase}\\b`).test(normalized))
     ? { ok: false, category: "sexualized_reference_edit" }
     : screenPrompt(text);
 }
