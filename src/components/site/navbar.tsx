@@ -69,10 +69,10 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/[.08] bg-[#08080b]/90 shadow-[0_8px_30px_rgba(0,0,0,.22)] backdrop-blur-2xl">
+      <header ref={menuRef} className="sticky top-0 z-50 border-b border-white/[.08] bg-[#08080b]/90 shadow-[0_8px_30px_rgba(0,0,0,.22)] backdrop-blur-2xl">
         <div className="mx-auto flex min-h-[68px] max-w-[1440px] items-center gap-4 px-4 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="NEXORA home"><Logo/><span className="hidden border-l border-white/10 pl-2 text-[9px] font-medium uppercase tracking-[.16em] text-zinc-500 sm:inline">AI Studio</span></Link>
-          <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex" aria-label="Primary navigation" ref={menuRef}>
+          <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex" aria-label="Primary navigation">
             <div className="relative">{menuButton("create","Create",Sparkles)}
               {openMenu === "create" && <div className="absolute left-0 top-[calc(100%+12px)] z-[80] grid w-[360px] grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-[#15151d] p-2 shadow-2xl">
                 {CREATE_ITEMS.map(item => <Link key={item.href} href={item.href} className="group flex gap-3 rounded-xl p-3 transition hover:bg-white/[.06]"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-300"><item.icon size={16}/></span><span><span className="block text-xs font-semibold text-white">{item.title}</span><span className="mt-1 block text-[10px] leading-relaxed text-zinc-400">{item.description}</span></span></Link>)}
@@ -87,7 +87,7 @@ export function Navbar() {
             </div>
             {PRIMARY_LINKS.slice(1).map(item => <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined} className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition ${active(item.href) ? "bg-white/[.08] text-white" : "text-zinc-300 hover:bg-white/[.05] hover:text-white"}`}>{item.label}</Link>)}
           </nav>
-          <div className="ml-auto flex shrink-0 items-center gap-2" ref={menuRef}>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <Link href="/credits" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-violet-400/25 bg-violet-500/10 px-3 text-[11px] font-bold tabular-nums text-violet-200 transition hover:bg-violet-500/15"><Sparkles size={13}/> Credits</Link>
             {account ? <div className="relative">
               <button type="button" onClick={() => setOpenMenu(openMenu === "account" ? null : "account")} aria-haspopup="menu" aria-expanded={openMenu === "account"} className="flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[.04] px-2.5 text-xs font-semibold text-white hover:bg-white/[.08]"><span className="grid h-6 w-6 place-items-center rounded-full bg-violet-500 text-[10px] font-bold text-white">{account.name.slice(0,1).toUpperCase()}</span><span className="hidden max-w-[100px] truncate sm:inline">{account.name}</span><ChevronDown size={12}/></button>
