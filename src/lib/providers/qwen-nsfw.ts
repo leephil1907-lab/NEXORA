@@ -1,4 +1,4 @@
-import type { GenerationProvider, ModelEntry, ProviderJob, StartJobArgs } from "./types";
+import type { GenerationProvider, ProviderJob, StartJobArgs } from "./types";
 import { ProviderNotConfiguredError } from "./types";
 
 const DEFAULT_BASE = "https://sexybaron69-nsfw-lora-qwen-image-2-1-demo.hf.space";
