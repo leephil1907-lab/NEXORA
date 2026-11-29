@@ -1265,7 +1265,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       </section>
 
       {confirmOpen && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md" role="presentation">
+        <dialog open onKeyDown={(event) => { if (event.key === "Escape") setConfirmOpen(false); }} className="generation-review fixed inset-0 z-[120] m-0 flex h-full w-full items-center justify-center border-0 bg-black/70 p-4 backdrop-blur-md">
           <section role="dialog" aria-modal="true" aria-labelledby="generation-review-title" className="glass-strong w-full max-w-lg rounded-3xl p-5 shadow-2xl sm:p-7">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -1287,7 +1287,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
               <button type="button" onClick={() => void submitGeneration()} disabled={busy} className="btn-primary h-11 rounded-xl px-5 text-xs disabled:opacity-50">{busy ? <><LoaderCircle size={14} className="animate-spin"/> Submitting…</> : <>Confirm & generate <ArrowUpRight size={14}/></>}</button>
             </div>
           </section>
-        </div>
+        </dialog>
       )}
       {gateOpen && (
         <SensitiveGate
