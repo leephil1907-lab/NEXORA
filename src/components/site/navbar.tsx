@@ -30,7 +30,7 @@ export function Navbar() {
   const [account, setAccount] = useState<{ name: string; email: string } | null>(null);
   const [openMenu, setOpenMenu] = useState<"create" | "templates" | "account" | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const menuRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
