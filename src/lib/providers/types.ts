@@ -7,6 +7,8 @@
  * labels it as such). Nothing here simulates output.
  */
 
+import type { LoraRef } from "../lora";
+
 export type Modality = "image" | "video";
 
 export type ProviderKind = "custom-image" | "custom-llm" | "gemini-image" | "gemini-video" | "qwen-image" | "wan-video";
@@ -66,6 +68,8 @@ export type StartJobArgs = {
   endImageUrl?: string;
   /** Publicly fetchable URL of a previous clip (video-extend capable models). */
   videoUrl?: string;
+  /** Validated community LoRA adapters (see src/lib/lora.ts). */
+  loras?: LoraRef[];
   settings: GenerationSettings;
 };
 
@@ -94,6 +98,8 @@ export type ModelCapabilities = {
   directDuration: boolean;
   directResolution: boolean;
   directAspect: boolean;
+  /** Accepts community LoRA adapters ({url, scale}) on the provider call. */
+  loras: boolean;
 };
 
 export type ModelEntry = {

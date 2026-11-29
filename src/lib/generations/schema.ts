@@ -31,6 +31,17 @@ export const generationRequestSchema = z.object({
   extendedFrom: z.string().uuid().optional(),
   /** Required when settings.sensitive is true (18+ consent gate). */
   sensitiveConsent: z.boolean().optional(),
+  /** Community LoRA adapters — re-validated against the host allowlist in the route. */
+  loras: z
+    .array(
+      z.object({
+        url: z.string().url().max(500),
+        scale: z.number().min(0).max(2).optional(),
+        name: z.string().max(60).optional(),
+      })
+    )
+    .max(2)
+    .optional(),
 });
 
 export const generationPatchSchema = z

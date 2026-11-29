@@ -12,6 +12,7 @@ const cap = (partial: Partial<ModelCapabilities>): ModelCapabilities => ({
   directDuration: false,
   directResolution: false,
   directAspect: false,
+  loras: false,
   ...partial,
 });
 

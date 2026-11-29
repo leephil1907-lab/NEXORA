@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { generationRequestSchema } from "@/lib/generations/schema";
 import { getModel, isLegacyModel, startProviderJob, providerReady, ProviderNotConfiguredError } from "@/lib/providers";
 import { creditCost, costBreakdown } from "@/lib/generations/pricing";
+import { sanitizeLoraRefs } from "@/lib/lora";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -84,7 +85,8 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid generation request.", details: parsed.error.flatten() }, { status: 422 });
   }
-  const { kind, prompt, settings, referenceAssetPath, endAssetPath, videoAssetPath, extendedFrom, sensitiveConsent } = parsed.data;
+  const { kind, prompt, settings, referenceAssetPath, endAssetPath, videoAssetPath, extendedFrom, sensitiveConsent, loras } = parsed.data;
+  const loraRefs = sanitizeLoraRefs(loras);
 
   const model = getModel(settings.modelId);
   if (!model) return NextResponse.json({ error: `Unknown model "${settings.modelId}".` }, { status: 400 });
@@ -97,6 +99,9 @@ export async function POST(request: Request) {
   }
   if (kind === "video" && settings.durationSeconds === 0) {
     return NextResponse.json({ error: "Video generations need a duration." }, { status: 400 });
+  }
+  if (loraRefs.length > 0 && !model.capabilities.loras) {
+    return NextResponse.json({ error: `${model.label} does not accept LoRA adapters. Switch to FLUX.1 Dev [LoRA] (image) or LTX-Video (video).` }, { status: 400 });
   }
   if (!model.capabilities.imageToVideo && !model.capabilities.referenceImage && (referenceAssetPath || endAssetPath)) {
     return NextResponse.json({ error: `${model.label} does not accept reference images.` }, { status: 400 });
@@ -228,6 +233,7 @@ export async function POST(request: Request) {
       imageUrl: referenceImageUrl,
       endImageUrl,
       videoUrl,
+      loras: loraRefs.length > 0 ? loraRefs : undefined,
       settings: { ...settings, modality: kind },
     }, model);
 

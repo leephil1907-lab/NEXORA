@@ -6,11 +6,13 @@ import Image from "next/image";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import {
-  AlertTriangle, ArrowUpRight, Camera, ChevronDown, Copy, Film,
-  Gauge, Image as ImageIcon, LayoutGrid, Library, LoaderCircle, LogOut, MessageSquare, Plus, ShieldAlert,
+  AlertTriangle, ArrowUpRight, Camera, Check, ChevronDown, Copy, Cpu, Film,
+  Gauge, Image as ImageIcon, Layers, LayoutGrid, Library, LoaderCircle, LogOut, MessageSquare, Plus, ShieldAlert,
   ShieldCheck, Sparkles, Timer, Trash2, UploadCloud, Volume2, WandSparkles, X, Zap
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
+import { LORA_PRESETS, MAX_LORAS, type LoraRef } from "@/lib/lora";
+import { PROMPT_EXAMPLES } from "@/lib/tools/prompts";
 import { Logo } from "@/components/ui/logo";
 import {
   AdminPanel, ConfigScreen, CreditsPanel, JobView, LibraryGrid, LibraryTabs,
@@ -84,6 +86,11 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   const [kind, setKind] = useState<"image" | "video">(tool?.kind ?? (searchParams.get("kind") === "video" ? "video" : "image"));
   const [prompt, setPrompt] = useState(initialPrompt);
   const [modelId, setModelId] = useState("");
+  const [loras, setLoras] = useState<LoraRef[]>([]);
+  const [loraPickerOpen, setLoraPickerOpen] = useState(false);
+  const [loraUrl, setLoraUrl] = useState("");
+  const [consentAuth, setConsentAuth] = useState(false);
+  const [consentNoMinors, setConsentNoMinors] = useState(false);
   const [duration, setDuration] = useState(5);
   const [audio, setAudio] = useState(true);
   const [resolution, setResolution] = useState("480p");
@@ -389,6 +396,39 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     return payload.path as string;
   }
 
+  const promptIdeas = useMemo(
+    () => (tool ? (PROMPT_EXAMPLES[tool.slug] ?? PRESETS) : PRESETS),
+    [tool]
+  );
+
+  function addLoraPreset(preset: (typeof LORA_PRESETS)[number]) {
+    setLoras((current) =>
+      current.length >= MAX_LORAS || current.some((lora) => lora.url === preset.url)
+        ? current
+        : [...current, { url: preset.url, scale: preset.defaultScale, name: preset.name }]
+    );
+    setLoraPickerOpen(false);
+  }
+
+  function addLoraUrl() {
+    const url = loraUrl.trim();
+    if (!url) return;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:") throw new Error("https required");
+    } catch {
+      setMessage({ type: "error", text: "LoRA URLs must be https links to a .safetensors file (Hugging Face, GitHub or Civitai)." });
+      return;
+    }
+    setLoras((current) =>
+      current.length >= MAX_LORAS || current.some((lora) => lora.url === url)
+        ? current
+        : [...current, { url, scale: 1 }]
+    );
+    setLoraUrl("");
+    setLoraPickerOpen(false);
+  }
+
   function buildSettings() {
     return {
       modelId: currentModel?.id ?? "",
@@ -408,6 +448,14 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     setMessage(null);
     if (!currentModel) {
       setMessage({ type: "error", text: "The generation engine for this tool is not ready. Check the configured provider connection and try again." });
+      return;
+    }
+    if (!consentAuth || !consentNoMinors) {
+      setMessage({ type: "error", text: "Confirm both statements before generating." });
+      return;
+    }
+    if (loras.length > 0 && !currentModel.capabilities.loras) {
+      setMessage({ type: "error", text: `${currentModel.label} does not accept LoRA adapters — remove them or switch to a LoRA-capable engine.` });
       return;
     }
     if (tool?.needsReference && !referenceFile && !selectedReferenceAssetPath) {
@@ -446,6 +494,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
           referenceAssetPath,
           endAssetPath,
           sensitiveConsent: sensitive ? sensitiveConsent || undefined : undefined,
+          loras: loras.length > 0 ? loras : undefined,
         })
       });
       const payload = await response.json();
@@ -959,7 +1008,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                 </div>
                 {presetOpen && (
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {PRESETS.map((preset) => (
+                    {promptIdeas.map((preset) => (
                       <button key={preset.slice(0, 30)} type="button" onClick={() => { setPrompt(preset); setPresetOpen(false); }} className="min-w-0 rounded-xl border border-line bg-white/[0.025] px-3.5 py-3 text-left text-xs leading-relaxed text-muted transition hover:border-lime/35 hover:bg-white/[.045] hover:text-white/90">
                         {preset}
                       </button>
@@ -974,6 +1023,17 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                 <div className="flex items-center gap-2.5">
                   <span className="grid h-8 w-8 place-items-center rounded-xl bg-cyan/12 text-cyan"><Gauge size={15} /></span>
                   <h2 className="font-display text-base font-semibold text-white/95">Setting</h2>
+                </div>
+
+                {/* Engine (auto-selected per tool) */}
+                <div className="mt-5">
+                  <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-white/80">
+                    <Cpu size={12} className="text-lime" /> {tool?.kind === "image" ? "Checkpoint" : "Engine"}
+                  </p>
+                  <p className="rounded-xl border border-line bg-white/[0.02] px-3.5 py-2.5 text-[11px] text-muted">
+                    {currentModel ? currentModel.label : "No engine connected"}
+                    {currentModel ? " · selected automatically for this tool" : ""}
+                  </p>
                 </div>
 
                 {/* Duration (video only) */}
@@ -1157,6 +1217,130 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                 </div>
               </div>
 
+              {/* LoRAs */}
+              <div className="glass-strong rounded-3xl p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <span className="grid h-8 w-8 place-items-center rounded-xl bg-lime/12 text-lime"><Layers size={15} /></span>
+                    <h2 className="font-display text-base font-semibold text-white/95">LoRAs</h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLoraPickerOpen((v) => !v)}
+                    disabled={loras.length >= MAX_LORAS}
+                    className="pill cursor-pointer hover:border-lime/40 disabled:opacity-40"
+                  >
+                    <Plus size={11} /> Add LoRA
+                  </button>
+                </div>
+
+                {loraPickerOpen && (
+                  <div className="mt-4 space-y-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {LORA_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => addLoraPreset(preset)}
+                          disabled={loras.some((lora) => lora.url === preset.url)}
+                          title={`${preset.description} · ${preset.source}`}
+                          className="pill cursor-pointer hover:border-lime/40 disabled:opacity-40"
+                        >
+                          {preset.name} <span className="text-dim">{preset.base}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        value={loraUrl}
+                        onChange={(event) => setLoraUrl(event.target.value)}
+                        placeholder="Custom .safetensors URL (Hugging Face, GitHub, Civitai)…"
+                        className="field flex-1"
+                      />
+                      <button type="button" onClick={addLoraUrl} className="btn-secondary px-3.5 py-2 text-xs">Add</button>
+                    </div>
+                  </div>
+                )}
+
+                {loras.length === 0 && !loraPickerOpen && (
+                  <p className="mt-3 text-[10px] leading-relaxed text-dim">
+                    Attach community LoRA styles — real .safetensors adapters (Hugging Face, GitHub, Civitai)
+                    with a live weight slider. Applied on LoRA-capable engines; the connected QwenCloud engines
+                    don&apos;t accept external adapters, and NEXORA says so instead of pretending. Max {MAX_LORAS}.
+                  </p>
+                )}
+
+                {loras.map((lora, index) => (
+                  <div key={lora.url} className="mt-3 rounded-2xl border border-line bg-white/[0.02] p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-xs font-semibold text-white">
+                        {lora.name ?? lora.url.split("/").pop()}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setLoras((current) => current.filter((_, i) => i !== index))}
+                        className="btn-ghost !p-1"
+                        aria-label={`Remove ${lora.name ?? "LoRA"}`}
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                    <div className="mt-2.5 flex items-center gap-3">
+                      <input
+                        type="range"
+                        min={0}
+                        max={1.5}
+                        step={0.05}
+                        value={lora.scale}
+                        onChange={(event) =>
+                          setLoras((current) =>
+                            current.map((entry, i) => (i === index ? { ...entry, scale: Number(event.target.value) } : entry))
+                          )
+                        }
+                        className="flex-1 accent-[var(--lime)]"
+                        aria-label={`${lora.name ?? "LoRA"} weight`}
+                      />
+                      <span className="w-11 text-right text-[11px] font-semibold text-lime">{lora.scale.toFixed(2)}</span>
+                    </div>
+                  </div>
+                ))}
+
+                {loras.length > 0 && currentModel && !currentModel.capabilities.loras && (
+                  <p className="mt-3 rounded-xl border border-amber/25 bg-amber/8 px-3.5 py-2.5 text-[10px] leading-relaxed text-amber">
+                    {currentModel.label} does not accept external LoRA adapters. Your adapter settings are kept —
+                    generation is blocked while LoRAs are attached to a non-LoRA engine, by design.
+                  </p>
+                )}
+              </div>
+
+              {/* Consent gate */}
+              <div className="glass-strong rounded-3xl p-6">
+                <h2 className="font-display text-base font-semibold text-white/95">Confirm before generating</h2>
+                <p className="mt-1 text-[10px] text-dim">Required for every run. 18+ consenting content only.</p>
+                <div className="mt-4 space-y-2.5">
+                  <label className={cn(
+                    "flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 text-xs leading-relaxed transition-colors duration-200",
+                    consentAuth ? "border-lime/40 bg-lime/10 text-white/90" : "border-line bg-white/[0.02] text-muted hover:border-white/15"
+                  )}>
+                    <span className={cn("mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-md border", consentAuth ? "border-lime bg-lime text-ink" : "border-white/15 text-transparent")}>
+                      <Check size={11} strokeWidth={3} />
+                    </span>
+                    <input type="checkbox" className="sr-only" checked={consentAuth} onChange={(event) => setConsentAuth(event.target.checked)} />
+                    I confirm I have obtained <strong className="mx-1 font-semibold text-white">explicit authorization</strong> from the subject(s) in the uploaded content.
+                  </label>
+                  <label className={cn(
+                    "flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 text-xs leading-relaxed transition-colors duration-200",
+                    consentNoMinors ? "border-lime/40 bg-lime/10 text-white/90" : "border-line bg-white/[0.02] text-muted hover:border-white/15"
+                  )}>
+                    <span className={cn("mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-md border", consentNoMinors ? "border-lime bg-lime text-ink" : "border-white/15 text-transparent")}>
+                      <Check size={11} strokeWidth={3} />
+                    </span>
+                    <input type="checkbox" className="sr-only" checked={consentNoMinors} onChange={(event) => setConsentNoMinors(event.target.checked)} />
+                    I confirm the content strictly <strong className="mx-1 font-semibold text-white">does not contain or involve minors</strong>.
+                  </label>
+                </div>
+              </div>
+
               {/* Generate bar */}
               <div className="glass-strong flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
                 <div>
@@ -1170,7 +1354,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                 </div>
                 <button
                   type="submit"
-                  disabled={busy || !promptReady || !currentModel}
+                  disabled={busy || !promptReady || !currentModel || !consentAuth || !consentNoMinors}
                   className="btn-primary min-w-[190px]"
                 >
                   {busy ? (

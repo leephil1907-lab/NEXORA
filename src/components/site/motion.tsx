@@ -196,7 +196,7 @@ export function ScrollProgress() {
       className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left"
       style={{
         scaleX,
-        background: "linear-gradient(90deg, #a3e635, #4ade80, #22d3ee)",
+        background: "linear-gradient(90deg, #e8c285, #7fd1c0, #a78bfa)",
       }}
     />
   );
