@@ -147,22 +147,21 @@ export function HomeHub() {
           <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:p-12">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-lime/25 bg-lime/10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.2em] text-lime">
-                <Sparkles size={12} /> NEXORA creative studio
+                <Sparkles size={12} /> AI image & video studio — 18+
               </p>
               <h1 className="mt-5 max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-[3.6rem]">
-                Your ideas.
-                <span className="block gradient-text">Made visual.</span>
+                Create cinematic images and videos from a single idea.
+                
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-7 text-muted sm:text-base">
-                Create images, transform references and bring stills to life. Start with a focused tool,
-                then manage every result in your personal creative library.
+                Generate high-quality visuals, edit images, animate photos, and bring prompts to life — all in one credit-based studio.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/studio" className="btn-primary h-11 px-5 text-xs">
-                  <Wand2 size={14} /> Open creative studio <ArrowRight size={14} />
+                  <Wand2 size={14} /> Start creating <ArrowRight size={14} />
                 </Link>
-                <Link href="/tasks" className="btn-ghost h-11 px-5 text-xs">
-                  <Layers size={14} /> My creations
+                <Link href="/templates" className="btn-ghost h-11 px-5 text-xs">
+                  <Layers size={14} /> Browse templates
                 </Link>
               </div>
             </div>
@@ -197,9 +196,9 @@ export function HomeHub() {
 
         <section aria-label="Available creative workflows" className="mt-5 grid grid-cols-3 gap-3">
           {[
-            { label: "Creative workflows", value: new Set(TOOLS.map((tool) => tool.workflow)).size },
-            { label: "Image workflows", value: new Set(TOOLS.filter((tool) => tool.kind === "image").map((tool) => tool.workflow)).size },
-            { label: "Video workflows", value: new Set(TOOLS.filter((tool) => tool.kind === "video").map((tool) => tool.workflow)).size },
+            { label: "Creative tools", value: TOOLS.length },
+            { label: "Image tools", value: TOOLS.filter((tool) => tool.kind === "image").length },
+            { label: "Video tools", value: TOOLS.filter((tool) => tool.kind === "video").length },
           ].map((stat) => (
             <div key={stat.label} className="rounded-2xl border border-line bg-panel/80 px-4 py-4 sm:px-5">
               <p className="font-display text-2xl font-extrabold text-white sm:text-3xl">{stat.value}</p>
