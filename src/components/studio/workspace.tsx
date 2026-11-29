@@ -491,7 +491,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       cameraMovement: camera,
       guidance: 5,
       audio: Boolean(caps?.audio && audio),
-      sensitive: sensitive || isNsfwModel,
+      sensitive: isNsfwModel || (sensitive && !isMultiReferenceModel),
       ...(isNsfwModel ? { nsfwLoraStrength, nsfwSteps, nsfwSeed } : {}),
     };
   }
@@ -1337,7 +1337,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       type="button"
                       role="switch"
                       aria-checked={sensitive || isNsfwModel}
-                      disabled={!config.sensitiveEnabled || isNsfwModel}
+                      disabled={!config.sensitiveEnabled || isNsfwModel || isMultiReferenceModel}
                       onClick={() => {
                         if (sensitive) {
                           setSensitive(false);
