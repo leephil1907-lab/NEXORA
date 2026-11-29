@@ -6,9 +6,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import {
-  AlertTriangle, ArrowUpRight, Camera, ChevronDown, Film,
+  AlertTriangle, ArrowUpRight, Camera, ChevronDown, Copy, Film,
   Gauge, Image as ImageIcon, LayoutGrid, Library, LoaderCircle, LogOut, MessageSquare, Plus, ShieldAlert,
-  ShieldCheck, Sparkles, Timer, Trash2, UploadCloud, Volume2, WandSparkles, Zap
+  ShieldCheck, Sparkles, Timer, Trash2, UploadCloud, Volume2, WandSparkles, X, Zap
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 import { Logo } from "@/components/ui/logo";
