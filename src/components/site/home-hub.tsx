@@ -140,7 +140,7 @@ export function HomeHub() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-[1480px] px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1480px] px-4 pb-28 pt-6 sm:px-6 lg:px-8">
         <section className="relative overflow-hidden rounded-[2rem] border border-line bg-[#101827]">
           <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full bg-lime/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-32 right-1/3 h-72 w-72 rounded-full bg-cyan/10 blur-3xl" />
@@ -275,7 +275,14 @@ export function HomeHub() {
           ))}
         </section>
 
-        <section className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-panel px-5 py-5 sm:px-7">
+<section className="mt-10 rounded-[1.75rem] border border-violet-400/20 bg-[#121217] px-6 py-9 text-center sm:px-10">
+          <p className="eyebrow justify-center">NEXORA creative studio</p>
+          <h2 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">Ready to create?</h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted">Start with an idea, choose your workflow, and bring the first frame to life.</p>
+          <Link href="/studio" className="btn-primary mt-6 min-h-11 px-6 text-xs"><Wand2 size={14}/> Start with NEXORA <ArrowRight size={14}/></Link>
+        </section>
+
+                <section className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-panel px-5 py-5 sm:px-7">
           <div>
             <p className="text-sm font-semibold text-white">Your creative history stays in one place.</p>
             <p className="mt-1 text-[11px] text-muted">Track active jobs, revisit finished images and videos, and download your work.</p>
