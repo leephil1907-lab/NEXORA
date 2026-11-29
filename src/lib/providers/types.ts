@@ -11,7 +11,7 @@ import type { LoraRef } from "../lora";
 
 export type Modality = "image" | "video";
 
-export type ProviderKind = "custom-image" | "custom-llm" | "gemini-image" | "gemini-video" | "qwen-image" | "wan-video";
+export type ProviderKind = "custom-image" | "custom-llm" | "gemini-image" | "gemini-video" | "qwen-image" | "qwen-nsfw-lora" | "wan-video";
 
 export type AspectRatio = "16:9" | "9:16" | "1:1" | "4:3" | "3:4" | "21:9";
 export type Resolution = "480p" | "720p" | "1080p";
@@ -56,6 +56,9 @@ export type GenerationSettings = {
   guidance: number;
   audio: boolean;
   sensitive: boolean;
+  nsfwLoraStrength?: number;
+  nsfwSteps?: number;
+  nsfwSeed?: number;
 };
 
 export type ProviderJobStatus = "starting" | "processing" | "succeeded" | "failed" | "canceled";
@@ -124,7 +127,9 @@ export class ProviderNotConfiguredError extends Error {
         ? "Google Gemini generation is not configured. Set GEMINI_API_KEY on the server."
         : provider === "qwen-image"
           ? "Qwen Image is not configured. Set NEXORA_QWEN_IMAGE_API_KEY or DASHSCOPE_API_KEY on the server."
-          : provider === "wan-video"
+          : provider === "qwen-nsfw-lora"
+            ? "Qwen NSFW LoRA is disabled. Enable NEXORA_QWEN_NSFW_ENABLED and NEXORA_ALLOW_SENSITIVE on the server."
+            : provider === "wan-video"
             ? "Wan video is not configured. Set NEXORA_WAN_API_KEY or DASHSCOPE_API_KEY on the server."
             : provider === "custom-llm"
               ? "No custom LLM endpoint is configured. Set NEXORA_LLM_ENDPOINT / NEXORA_LLM_API_KEY."
