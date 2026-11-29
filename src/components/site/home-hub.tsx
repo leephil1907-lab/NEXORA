@@ -230,6 +230,10 @@ export function HomeHub() {
           <span>Credit-based pricing</span><span className="text-violet-400">•</span><span>Failed jobs refunded</span><span className="text-violet-400">•</span><span>18+ only</span><span className="text-violet-400">•</span><span>Secure generation</span>
         </section>
 
+        <TemplatesRail />
+
+
+
         <section className="mt-12">
           <p className="eyebrow">Simple workflow</p>
           <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">From idea to finished visual.</h2>
@@ -270,8 +274,6 @@ export function HomeHub() {
             </Link>
           ))}
         </section>
-
-        <TemplatesRail />
 
         <section className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-panel px-5 py-5 sm:px-7">
           <div>
