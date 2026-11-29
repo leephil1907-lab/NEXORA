@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/logo";
-import { ListChecks, MessageSquareText, Sparkles, UserRound, ChevronDown, CreditCard, Images, LogOut, UserCircle2, Menu, X, Clapperboard } from "lucide-react";
+import { ListChecks, MessageSquareText, Sparkles, UserRound, ChevronDown, CreditCard, Images, LogOut, UserCircle2, Menu, X, Clapperboard, Layers } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 import { AuthModal, openAuthModal } from "@/components/site/auth-modal";
 

@@ -3,21 +3,11 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generationIdSchema, generationPatchSchema } from "@/lib/generations/schema";
 import { getModel, isLegacyModel, pollProviderJob, geminiConfigured } from "@/lib/providers";
+import { hasValidAgeCookie } from "@/lib/server/age-cookie";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 type Context = { params: Promise<{ id: string }> };
-async function hasAgeAssurance(userId: string): Promise<boolean> {
-  try {
-    const admin = createAdminClient();
-    const { data, error } = await admin.from("profiles")
-      .select("age_verified_at").eq("id", userId).single();
-    return !error && Boolean(data?.age_verified_at);
-  } catch {
-    return false;
-  }
-}
-
 
 function outputUrl(value: unknown): string | null {
   const candidate = Array.isArray(value) ? value[0] : value;
@@ -113,7 +103,8 @@ async function storeOutput(userId: string, jobId: string, kind: "image" | "video
   return { path, mime, bytes: buffer.byteLength };
 }
 
-export async function GET(_request: Request, context: Context) {
+export async function GET(request: Request, context: Context) {
+  if (!hasValidAgeCookie(request)) return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Confirm that you are 18 or older before accessing generation jobs." }, { status: 403 });
   const { id } = await context.params;
   if (!generationIdSchema.safeParse(id).success) return NextResponse.json({ error: "Invalid generation ID." }, { status: 400 });
 
@@ -123,7 +114,6 @@ export async function GET(_request: Request, context: Context) {
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in to view this generation." }, { status: 401 });
-  if (!(await hasAgeAssurance(user.id))) return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Complete NEXORA's 18+ age verification before using the studio." }, { status: 403 });
 
   const { data: job, error } = await supabase.from("generations")
     .select("id,user_id,kind,prompt,aspect_ratio,status,provider_status,provider_prediction_id,provider_output,error_message,created_at,updated_at,asset_path,asset_mime_type,asset_bytes,credits_reserved,model_id,settings,favorite,rating,extended_from")
@@ -248,6 +238,7 @@ export async function GET(_request: Request, context: Context) {
 }
 
 export async function PATCH(request: Request, context: Context) {
+  if (!hasValidAgeCookie(request)) return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Confirm that you are 18 or older before managing generation jobs." }, { status: 403 });
   const { id } = await context.params;
   if (!generationIdSchema.safeParse(id).success) return NextResponse.json({ error: "Invalid generation ID." }, { status: 400 });
 
@@ -264,7 +255,6 @@ export async function PATCH(request: Request, context: Context) {
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in to update this generation." }, { status: 401 });
-  if (!(await hasAgeAssurance(user.id))) return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Complete NEXORA's 18+ age verification before using the studio." }, { status: 403 });
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (parsed.data.favorite !== undefined) patch.favorite = parsed.data.favorite;

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { hasValidAgeCookie } from "@/lib/server/age-cookie";
 
 function safeNext(value: string | null, origin: string): URL {
   if (value && value.startsWith("/") && !value.startsWith("//")) {
@@ -10,6 +11,7 @@ function safeNext(value: string | null, origin: string): URL {
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
+  if (!hasValidAgeCookie(request)) return NextResponse.redirect(new URL("/?age_confirmation_required=1", url.origin));
   const code = url.searchParams.get("code");
   const origin = url.origin;
   const destination = safeNext(url.searchParams.get("next"), origin);
