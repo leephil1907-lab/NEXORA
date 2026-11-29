@@ -5,20 +5,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#0b0c0e",
-        "ink-2": "#111316",
-        "ink-3": "#15171a",
-        panel: "#15171a",
-        line: "#262a30",
-        "line-strong": "#343a42",
-        muted: "#9aa3ad",
-        dim: "#6b737d",
+        ink: "#08080b",
+        "ink-2": "#121217",
+        "ink-3": "#17171e",
+        panel: "#17171e",
+        line: "#292930",
+        "line-strong": "#3a3a45",
+        muted: "#a1a1aa",
+        dim: "#71717a",
         // Primary action palette (green → cyan)
-        lime: "#a3e635",
-        green: "#4ade80",
+        lime: "#7c5cff",
+        green: "#22c55e",
         cyan: "#22d3ee",
         // Demoted accents (functional use only)
-        violet: "#a3e635", /* legacy token name kept working = lime */
+        violet: "#7c5cff",
         magenta: "#e879f9",
         mint: "#7ee2b8",
         amber: "#f2c46d",
