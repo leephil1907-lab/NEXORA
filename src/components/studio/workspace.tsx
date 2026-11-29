@@ -158,6 +158,9 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       if (endPreview) URL.revokeObjectURL(endPreview);
     };
   }, [endPreview]);
+  useEffect(() => {
+    return () => multiReferencePreviews.forEach((url) => URL.revokeObjectURL(url));
+  }, [multiReferencePreviews]);
 
   function selectMultiReferenceFiles(files: FileList | null) {
     if (!files?.length) return;
@@ -188,6 +191,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   }
 
   function clearReference() {
+    clearMultiReferences();
     setReferenceFile(null);
     setSelectedReferenceAssetPath(null);
     setReferencePreview(null);
@@ -203,6 +207,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       setMessage({ type: "error", text: `This image is larger than the ${config.maxUploadMb}MB upload limit.` });
       return;
     }
+    clearMultiReferences();
     setReferenceFile(file);
     setSelectedReferenceAssetPath(null);
     setReferencePreview(URL.createObjectURL(file));
