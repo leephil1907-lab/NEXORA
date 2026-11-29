@@ -254,7 +254,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
         : workflow === "text-to-video"
           ? modelsForKind.find((m) => m.capabilities.textToVideo)
           : workflow === "image-edit" || workflow === "pose"
-            ? modelsForKind.find((m) => m.capabilities.referenceImage)
+            ? modelsForKind.find((m) => m.id === "qwen-image-2.1-pro-edit") ?? modelsForKind.find((m) => m.capabilities.referenceImage)
             : workflow === "video-extension" || workflow === "video-studio"
               ? modelsForKind.find((m) => m.capabilities.videoExtend)
               : undefined;
