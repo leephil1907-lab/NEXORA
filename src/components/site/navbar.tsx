@@ -4,19 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/logo";
-import { LayoutGrid, Layers, ListChecks, MessageSquareText, Sparkles, UserRound, Bot, Workflow, KeyRound, ChevronDown, CreditCard, Images, LogOut, UserCircle2, Menu, X, Clapperboard } from "lucide-react";
+import { ListChecks, MessageSquareText, Sparkles, UserRound, ChevronDown, CreditCard, Images, LogOut, UserCircle2, Menu, X, Clapperboard } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 import { AuthModal, openAuthModal } from "@/components/site/auth-modal";
 
 const LINKS = [
-  { href: "/tools", label: "Explore", icon: LayoutGrid },
+  { href: "/tools", label: "Create", icon: Clapperboard },
   { href: "/templates", label: "Templates", icon: Layers },
-  { href: "/studio", label: "Studio", icon: Clapperboard },
-  { href: "/workflows", label: "Workflows", icon: Workflow },
-  { href: "/tasks", label: "Creations", icon: ListChecks },
-  { href: "/chat", label: "Assistant", icon: MessageSquareText },
-  { href: "/characters", label: "Characters", icon: Bot },
-  { href: "/api-access", label: "API", icon: KeyRound },
+  { href: "/pricing", label: "Pricing", icon: CreditCard },
+  { href: "/jobs", label: "My jobs", icon: ListChecks },
+  { href: "/help", label: "Help", icon: MessageSquareText },
 ];
 
 export function Navbar() {

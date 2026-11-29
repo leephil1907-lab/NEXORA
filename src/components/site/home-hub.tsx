@@ -195,6 +195,19 @@ export function HomeHub() {
           </div>
         </section>
 
+        <section aria-label="Available creative workflows" className="mt-5 grid grid-cols-3 gap-3">
+          {[
+            { label: "Creative workflows", value: new Set(TOOLS.map((tool) => tool.workflow)).size },
+            { label: "Image workflows", value: new Set(TOOLS.filter((tool) => tool.kind === "image").map((tool) => tool.workflow)).size },
+            { label: "Video workflows", value: new Set(TOOLS.filter((tool) => tool.kind === "video").map((tool) => tool.workflow)).size },
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-line bg-panel/80 px-4 py-4 sm:px-5">
+              <p className="font-display text-2xl font-extrabold text-white sm:text-3xl">{stat.value}</p>
+              <p className="mt-1 text-[10px] font-semibold text-muted sm:text-xs">{stat.label}</p>
+            </div>
+          ))}
+        </section>
+
         <section className="mt-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
