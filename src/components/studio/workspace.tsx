@@ -944,7 +944,6 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                           ref={fileInputRef}
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
-                          capture="environment"
                           onChange={(event) => selectReferenceFile(event.target.files?.[0] || null)}
                           className="hidden"
                         />
