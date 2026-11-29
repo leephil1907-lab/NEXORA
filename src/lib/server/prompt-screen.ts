@@ -56,7 +56,7 @@ export function screenReferenceEditPrompt(text: string): ScreenResult {
     "lingerie", "underwear", "bra", "panties", "topless", "nude", "naked", "cleavage",
     "fetish", "provocative", "nsfw", "make her sexy", "make him sexy",
   ];
-  const normalized = ` ${text.toLowerCase().replace(/[\\s_]+/g, " ")} `;
+  const normalized = ` ${text.toLowerCase().replace(/[\s_]+/g, " ")} `;
   return blocked.some((phrase) => normalized.includes(phrase))
     ? { ok: false, category: "sexualized_reference_edit" }
     : screenPrompt(text);
