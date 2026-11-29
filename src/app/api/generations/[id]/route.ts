@@ -49,8 +49,7 @@ function trustedSource(source: string): { ok: boolean; bytes?: Buffer; mime?: st
         customHosts.includes(parsed.hostname) ||
         parsed.hostname.endsWith(".aliyuncs.com") ||
         parsed.hostname.endsWith(".qwencloudapi.com") ||
-        parsed.hostname === "sexybaron69-nsfw-lora-qwen-image-2-1-demo.hf.space" ||
-        parsed.hostname.endsWith(".hf.space"));
+        parsed.hostname === "sexybaron69-nsfw-lora-qwen-image-2-1-demo.hf.space");
     return { ok };
   } catch {
     return { ok: false };
