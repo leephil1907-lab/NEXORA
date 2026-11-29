@@ -107,6 +107,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   const [selectedReferenceAssetPath, setSelectedReferenceAssetPath] = useState<string | null>(null);
   const [referencePreview, setReferencePreview] = useState<string | null>(null);
   const [endEnabled, setEndEnabled] = useState(false);
+  const [inputSlot, setInputSlot] = useState<"start" | "end">("start");
   const [endFile, setEndFile] = useState<File | null>(null);
   const [endPreview, setEndPreview] = useState<string | null>(null);
 
@@ -860,10 +861,18 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                   {caps?.startEndFrame && (
                     <button
                       type="button"
-                      onClick={() => (endEnabled ? clearEnd() : setEndEnabled(true))}
+                      onClick={() => {
+                        if (endEnabled) {
+                          clearEnd();
+                          setInputSlot("start");
+                        } else {
+                          setEndEnabled(true);
+                          setInputSlot("end");
+                        }
+                      }}
                       className={cn("pill cursor-pointer", endEnabled ? "border-lime/40 bg-lime/15 text-white" : "")}
                     >
-                      Add End Frame
+                      {endEnabled ? "Remove End Frame" : "Add End Frame"}
                     </button>
                   )}
                 </div>
@@ -872,9 +881,30 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                   JPEG / PNG / WebP files up to {config.maxUploadMb}MB
                 </p>
 
+                {endEnabled && (
+                  <div className="mt-3 flex gap-1.5" role="tablist" aria-label="Input slots">
+                    {([["start", "Start frame"], ["end", "End frame"]] as const).map(([slot, label]) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        role="tab"
+                        aria-selected={inputSlot === slot}
+                        onClick={() => setInputSlot(slot)}
+                        className={cn(
+                          "pill cursor-pointer transition-colors",
+                          inputSlot === slot ? "border-lime/40 bg-lime/15 text-white" : "hover:border-white/15"
+                        )}
+                      >
+                        {label}
+                        {slot === "start" ? (referenceFile || selectedReferenceAssetPath ? " · ready" : "") : endFile ? " · ready" : ""}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 {(isVideo ? caps?.imageToVideo : caps?.referenceImage) ? (
                   <div className="mt-3">
-                    {referenceFile || selectedReferenceAssetPath ? (
+                    {(!endEnabled || inputSlot === "start") && (referenceFile || selectedReferenceAssetPath ? (
                       <div className="flex items-center gap-3 rounded-2xl border border-line bg-white/[0.03] p-3">
                         <Image
                           src={referencePreview || ""}
@@ -917,9 +947,9 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                           className="hidden"
                         />
                       </label>
-                    )}
+                    ))}
 
-                    {endEnabled && (
+                    {endEnabled && inputSlot === "end" && (
                       <div className="mt-3">
                         {endFile ? (
                           <div className="flex items-center gap-3 rounded-2xl border border-line bg-white/[0.03] p-3">

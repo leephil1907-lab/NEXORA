@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { AdminUser, Job, JobStatus } from "@/lib/generations/types";
 import { formatDate, cn } from "@/lib/utils";
+import { openAuthModal, AuthModal } from "@/components/site/auth-modal";
 
 /* -------------------------------- status chip ------------------------------- */
 
@@ -60,7 +61,9 @@ export function ConfigScreen() {
 
 export function SignedOutScreen() {
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
+    <>
+      <AuthModal />
+      <main className="flex min-h-screen items-center justify-center px-6">
       <div className="glass-strong relative w-full max-w-lg overflow-hidden rounded-[1.75rem] p-10 text-center">
         <div aria-hidden className="absolute inset-x-0 -top-24 h-48 opacity-60"
           style={{ background: "radial-gradient(ellipse at center, rgba(124,92,255,.35), transparent 70%)" }} />
@@ -76,9 +79,9 @@ export function SignedOutScreen() {
             every asset in your private library. No demo data — just your work.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-            <Link href="/sign-in?next=%2F" className="btn-primary whitespace-nowrap">
+            <button type="button" onClick={openAuthModal} className="btn-primary whitespace-nowrap">
               Sign in to continue <ArrowUpRight size={16} />
-            </Link>
+            </button>
             <Link href="/tools" className="btn-secondary whitespace-nowrap">Browse tools</Link>
             <Link href="/chat" className="btn-secondary whitespace-nowrap">Uncensored chat</Link>
           </div>
@@ -87,7 +90,8 @@ export function SignedOutScreen() {
           </p>
         </div>
       </div>
-    </main>
+      </main>
+    </>
   );
 }
 
