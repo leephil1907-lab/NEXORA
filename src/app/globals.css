@@ -134,6 +134,7 @@ img, video { max-width: 100%; display: block; }
 }
 @media (max-width: 640px) {
   .glass, .glass-strong { border-radius: 18px; }
+  body { padding-bottom: 68px; }
 }
 
 
