@@ -222,6 +222,7 @@ const TOOL_ICONS: Record<string, typeof Boxes> = {
   "avatar-studio": UserRound,
   "product-photography": Camera,
   "fashion-studio": Shirt,
+  "outfit-studio": Shirt,
   "poster-studio": PanelsTopLeft,
   "background-editor": Paintbrush,
   "image-enhancer": Sparkles,

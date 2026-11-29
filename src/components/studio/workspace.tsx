@@ -6,9 +6,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import {
-  AlertTriangle, ArrowUpRight, Camera, ChevronDown, Film,
+  AlertTriangle, ArrowUpRight, Camera, ChevronDown, Copy, Film,
   Gauge, Image as ImageIcon, LayoutGrid, Library, LoaderCircle, LogOut, MessageSquare, Plus, ShieldAlert,
-  ShieldCheck, Sparkles, Timer, Trash2, UploadCloud, Volume2, WandSparkles, Zap
+  ShieldCheck, Sparkles, Timer, Trash2, UploadCloud, Volume2, WandSparkles, X, Zap
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 import { Logo } from "@/components/ui/logo";
@@ -94,6 +94,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   const [sensitiveConsent, setSensitiveConsent] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [referenceFile, setReferenceFile] = useState<File | null>(null);
   const [selectedReferenceAssetPath, setSelectedReferenceAssetPath] = useState<string | null>(null);
@@ -146,6 +147,28 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     setReferencePreview(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
+  function selectReferenceFile(file: File | null) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setMessage({ type: "error", text: "Use a JPEG, PNG, or WebP image for your reference." });
+      return;
+    }
+    if (file.size > config.maxUploadMb * 1024 * 1024) {
+      setMessage({ type: "error", text: `This image is larger than the ${config.maxUploadMb}MB upload limit.` });
+      return;
+    }
+    setReferenceFile(file);
+    setSelectedReferenceAssetPath(null);
+    setReferencePreview(URL.createObjectURL(file));
+    const compatible = modelsForKind.find((candidate) => candidate.ready && (kind === "video" ? candidate.capabilities.imageToVideo : candidate.capabilities.referenceImage));
+    if (compatible) {
+      setModelId(compatible.id);
+      setMessage({ type: "info", text: `Reference loaded. Switched to ${compatible.label}.` });
+    } else {
+      setMessage({ type: "error", text: "No configured engine currently accepts reference images. Your upload is preserved." });
+    }
+  }
+
   function clearEnd() {
     setEndEnabled(false);
     setEndFile(null);
@@ -380,7 +403,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     };
   }
 
-  async function generate(event: FormEvent<HTMLFormElement>) {
+  function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
     if (!currentModel) {
@@ -399,7 +422,14 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       setMessage({ type: "error", text: "Upload a start frame before adding an end frame." });
       return;
     }
+    setConfirmOpen(true);
+  }
+
+  async function submitGeneration() {
+    if (!currentModel || busy) return;
+    setConfirmOpen(false);
     setBusy(true);
+    setMessage(null);
     try {
       let referenceAssetPath: string | undefined = selectedReferenceAssetPath || undefined;
       let endAssetPath: string | undefined;
@@ -817,6 +847,9 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       <label
                         htmlFor="reference-image"
                         className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/12 bg-white/[0.015] px-4 py-7 text-center transition-colors hover:border-lime/35"
+                        onDragOver={(event) => { event.preventDefault(); event.currentTarget.classList.add("border-lime/50", "bg-lime/[.04]"); }}
+                        onDragLeave={(event) => { event.currentTarget.classList.remove("border-lime/50", "bg-lime/[.04]"); }}
+                        onDrop={(event) => { event.preventDefault(); event.currentTarget.classList.remove("border-lime/50", "bg-lime/[.04]"); selectReferenceFile(event.dataTransfer.files?.[0] || null); }}
                       >
                         <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime/10 text-lime">
                           <UploadCloud size={17} />
@@ -824,39 +857,14 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                         <span className="text-xs font-semibold text-white/80">
                           {isVideo ? (tool?.needsReference ? "Start frame (required)" : "Start frame (optional)") : (tool?.needsReference ? "Reference image (required)" : "Reference image (optional)") }
                         </span>
-                        <span className="text-[10px] text-dim">Click / Drop / Paste</span>
+                        <span className="text-[10px] text-dim">Tap to browse or capture · drag/drop supported</span>
                         <input
                           id="reference-image"
                           ref={fileInputRef}
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
-                          onChange={(event) => {
-                            const file = event.target.files?.[0] || null;
-                            setReferenceFile(file);
-                            setSelectedReferenceAssetPath(null);
-                            setReferencePreview(file ? URL.createObjectURL(file) : null);
-                            if (file) {
-                              const compatible = modelsForKind.find(
-                                (candidate) =>
-                                  candidate.ready &&
-                                  (kind === "video"
-                                    ? candidate.capabilities.imageToVideo
-                                    : candidate.capabilities.referenceImage)
-                              );
-                              if (compatible) {
-                                setModelId(compatible.id);
-                                setMessage({
-                                  type: "info",
-                                  text: `Switched to ${compatible.label}, which accepts reference images.`,
-                                });
-                              } else {
-                                setMessage({
-                                  type: "error",
-                                  text: "No configured image model currently accepts reference images. Your upload is preserved; configure a compatible image-editing provider to continue.",
-                                });
-                              }
-                            }
-                          }}
+                          capture="environment"
+                          onChange={(event) => selectReferenceFile(event.target.files?.[0] || null)}
                           className="hidden"
                         />
                       </label>
@@ -910,58 +918,56 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
               </div>
 
               {/* Prompt */}
-              <div className="glass-strong rounded-3xl p-6">
-                <h2 className="font-display text-base font-semibold text-white/95">
-                  Prompt
-                </h2>
-                <div className="relative mt-3">
-                  <textarea
-                    value={prompt}
-                    onChange={(event) => setPrompt(event.target.value.slice(0, 2500))}
-                    maxLength={2500}
-                    rows={5}
-                    placeholder="A cinematic editorial portrait, soft directional light, rich natural textures, shot on medium format…"
-                    className="field resize-y leading-relaxed"
-                  />
-                  {prompt && (
-                    <button
-                      type="button"
-                      onClick={() => setPrompt("")}
-                      className="absolute right-3 top-3 btn-ghost !p-1"
-                      aria-label="Clear prompt"
-                    >
-                      <Trash2 size={13} />
+              <section className="glass-strong rounded-3xl p-5 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-bold uppercase tracking-[.2em] text-lime">Creative direction</p>
+                    <h2 className="mt-1 font-display text-lg font-semibold text-white/95">Your prompt</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">Describe the subject, scene, style, lighting, composition and motion.</p>
+                  </div>
+                  <div className="flex shrink-0 gap-1.5">
+                    <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(prompt); setMessage({type:"info",text:"Prompt copied to clipboard."}); } catch { setMessage({type:"error",text:"Clipboard access is unavailable. Select and copy the prompt manually."}); } }} disabled={!prompt.trim()} className="btn-ghost rounded-xl border border-line !px-3 !py-2 text-[10px]" aria-label="Copy prompt">
+                      <Copy size={13}/> Copy
                     </button>
-                  )}
-                </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button type="button" onClick={enhancePrompt} disabled={assistBusy || prompt.trim().length < 1} className="pill cursor-pointer hover:border-lime/40">
-                      {assistBusy ? <LoaderCircle size={11} className="animate-spin" /> : <WandSparkles size={11} />}
-                      {assistBusy ? "Enhancing…" : "Enhance prompt"}
-                    </button>
-                    <button type="button" onClick={() => setPresetOpen((v) => !v)} className="pill cursor-pointer hover:border-lime/40">
-                      <Sparkles size={11} /> Inspiration
+                    <button type="button" onClick={() => setPrompt("")} disabled={!prompt} className="btn-ghost rounded-xl border border-line !px-3 !py-2 text-[10px]" aria-label="Clear prompt">
+                      <Trash2 size={13}/> Clear
                     </button>
                   </div>
-                  <span className="text-[10px] text-dim">{prompt.length}/2500</span>
+                </div>
+                <label htmlFor="nexora-prompt" className="sr-only">Describe your image or video</label>
+                <textarea
+                  id="nexora-prompt"
+                  value={prompt}
+                  onChange={(event) => setPrompt(event.target.value.slice(0, 2500))}
+                  maxLength={2500}
+                  rows={7}
+                  placeholder="Write your idea here…\n\nSubject · environment · visual style · lighting · lens or camera · composition · mood · motion"
+                  className="field mt-4 min-h-[190px] resize-y rounded-2xl border border-white/10 bg-[#090e17]/70 p-4 text-sm leading-7 placeholder:text-white/30 focus:border-cyan/40 focus:ring-2 focus:ring-cyan/10 sm:min-h-[220px]"
+                  onPaste={(event) => { const imageItem = Array.from(event.clipboardData.items).find((item) => item.type.startsWith("image/")); const imageFile = imageItem?.getAsFile(); if (imageFile) { event.preventDefault(); selectReferenceFile(imageFile); } }}
+                />
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" onClick={enhancePrompt} disabled={assistBusy || prompt.trim().length < 1} className="pill cursor-pointer hover:border-lime/40 disabled:opacity-40">
+                      {assistBusy ? <LoaderCircle size={12} className="animate-spin" /> : <WandSparkles size={12} />}
+                      {assistBusy ? "Improving…" : "Improve prompt"}
+                    </button>
+                    <button type="button" onClick={() => setPresetOpen((v) => !v)} className="pill cursor-pointer hover:border-lime/40" aria-expanded={presetOpen}>
+                      <Sparkles size={12}/> Prompt ideas
+                    </button>
+                  </div>
+                  <span className={cn("text-[10px] tabular-nums", prompt.length >= 2400 ? "text-amber" : "text-dim")}>{prompt.length.toLocaleString()}/2,500</span>
                 </div>
                 {presetOpen && (
-                  <div className="mt-3 space-y-2">
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {PRESETS.map((preset) => (
-                      <button
-                        key={preset.slice(0, 30)}
-                        type="button"
-                        onClick={() => { setPrompt(preset); setPresetOpen(false); }}
-                        className="block w-full rounded-xl border border-line bg-white/[0.02] px-3.5 py-2.5 text-left text-[11px] leading-relaxed text-muted hover:border-lime/35 hover:text-white/85"
-                      >
+                      <button key={preset.slice(0, 30)} type="button" onClick={() => { setPrompt(preset); setPresetOpen(false); }} className="min-w-0 rounded-xl border border-line bg-white/[0.025] px-3.5 py-3 text-left text-xs leading-relaxed text-muted transition hover:border-lime/35 hover:bg-white/[.045] hover:text-white/90">
                         {preset}
                       </button>
                     ))}
                   </div>
                 )}
-                <p className="mt-2 text-[10px] text-dim">Be specific about lighting, composition, camera and mood.</p>
-              </div>
+                <p className="mt-3 text-[10px] leading-relaxed text-dim">Tip: specific visual details improve control. Prompt assistance uses the connected text engine and never submits a generation by itself.</p>
+              </section>
 
               {/* Settings */}
               <div className="glass-strong rounded-3xl p-6">
@@ -1259,6 +1265,31 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
         </div>
       </section>
 
+      {confirmOpen && (
+        <dialog open aria-modal="true" aria-labelledby="generation-review-title" onKeyDown={(event) => { if (event.key === "Escape") setConfirmOpen(false); }} className="generation-review fixed inset-0 z-[120] m-0 flex h-full w-full items-center justify-center border-0 bg-black/70 p-4 backdrop-blur-md">
+          <section className="glass-strong w-full max-w-lg rounded-3xl p-5 shadow-2xl sm:p-7">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[9px] font-bold uppercase tracking-[.2em] text-lime">Review before submit</p>
+                <h2 id="generation-review-title" className="mt-1 font-display text-xl font-semibold text-white">Confirm generation</h2>
+              </div>
+              <button type="button" autoFocus onClick={() => setConfirmOpen(false)} className="btn-ghost !p-2" aria-label="Close review"><X size={16}/></button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="rounded-xl border border-line bg-white/[.025] p-3"><p className="text-[9px] uppercase tracking-wider text-dim">Mode</p><p className="mt-1 text-sm font-medium text-white">{isVideo ? "Video" : "Image"}</p></div>
+              <div className="rounded-xl border border-line bg-white/[.025] p-3"><p className="text-[9px] uppercase tracking-wider text-dim">Model</p><p className="mt-1 truncate text-sm font-medium text-white">{currentModel?.label || "Not selected"}</p></div>
+              <div className="rounded-xl border border-line bg-white/[.025] p-3"><p className="text-[9px] uppercase tracking-wider text-dim">Output</p><p className="mt-1 text-sm font-medium text-white">{aspect} · {resolution}{isVideo ? ` · ${duration}s` : ""}</p></div>
+              <div className="rounded-xl border border-lime/20 bg-lime/[.06] p-3"><p className="text-[9px] uppercase tracking-wider text-dim">Credits reserved</p><p className="mt-1 text-sm font-semibold text-lime">{cost} credits</p></div>
+            </div>
+            <div className="mt-3 max-h-36 overflow-y-auto rounded-xl border border-line bg-black/20 p-3 text-xs leading-relaxed text-white/75 whitespace-pre-wrap">{prompt.trim()}</div>
+            <p className="mt-3 text-[10px] leading-relaxed text-muted">Credits are reserved when you submit. If the provider fails, NEXORA will refund the reservation according to the job status.</p>
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setConfirmOpen(false)} className="btn-secondary h-11 rounded-xl border border-line px-4 text-xs">Back to edit</button>
+              <button type="button" onClick={() => void submitGeneration()} disabled={busy} className="btn-primary h-11 rounded-xl px-5 text-xs disabled:opacity-50">{busy ? <><LoaderCircle size={14} className="animate-spin"/> Submitting…</> : <>Confirm & generate <ArrowUpRight size={14}/></>}</button>
+            </div>
+          </section>
+        </dialog>
+      )}
       {gateOpen && (
         <SensitiveGate
           onCancel={() => setGateOpen(false)}
