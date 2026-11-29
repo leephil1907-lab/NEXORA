@@ -503,6 +503,10 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       setMessage({ type: "error", text: "The generation engine for this tool is not ready. Check the configured provider connection and try again." });
       return;
     }
+    if (multiReferenceFiles.length > 0 && !isMultiReferenceModel) {
+      setMessage({ type: "error", text: "Select Qwen Image 2.1 Pro · Multi-Reference Edit to use multiple uploaded images." });
+      return;
+    }
     if (isNsfwModel && !sensitiveConsent) {
       setGateOpen(true);
       return;
