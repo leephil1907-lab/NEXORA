@@ -147,6 +147,28 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     setReferencePreview(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
+  function selectReferenceFile(file: File | null) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setMessage({ type: "error", text: "Use a JPEG, PNG, or WebP image for your reference." });
+      return;
+    }
+    if (file.size > config.maxUploadMb * 1024 * 1024) {
+      setMessage({ type: "error", text: `This image is larger than the ${config.maxUploadMb}MB upload limit.` });
+      return;
+    }
+    setReferenceFile(file);
+    setSelectedReferenceAssetPath(null);
+    setReferencePreview(URL.createObjectURL(file));
+    const compatible = modelsForKind.find((candidate) => candidate.ready && (kind === "video" ? candidate.capabilities.imageToVideo : candidate.capabilities.referenceImage));
+    if (compatible) {
+      setModelId(compatible.id);
+      setMessage({ type: "info", text: `Reference loaded. Switched to ${compatible.label}.` });
+    } else {
+      setMessage({ type: "error", text: "No configured engine currently accepts reference images. Your upload is preserved." });
+    }
+  }
+
   function clearEnd() {
     setEndEnabled(false);
     setEndFile(null);
@@ -825,6 +847,9 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       <label
                         htmlFor="reference-image"
                         className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/12 bg-white/[0.015] px-4 py-7 text-center transition-colors hover:border-lime/35"
+                        onDragOver={(event) => { event.preventDefault(); event.currentTarget.classList.add("border-lime/50", "bg-lime/[.04]"); }}
+                        onDragLeave={(event) => { event.currentTarget.classList.remove("border-lime/50", "bg-lime/[.04]"); }}
+                        onDrop={(event) => { event.preventDefault(); event.currentTarget.classList.remove("border-lime/50", "bg-lime/[.04]"); selectReferenceFile(event.dataTransfer.files?.[0] || null); }}
                       >
                         <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime/10 text-lime">
                           <UploadCloud size={17} />
@@ -832,39 +857,14 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                         <span className="text-xs font-semibold text-white/80">
                           {isVideo ? (tool?.needsReference ? "Start frame (required)" : "Start frame (optional)") : (tool?.needsReference ? "Reference image (required)" : "Reference image (optional)") }
                         </span>
-                        <span className="text-[10px] text-dim">Click / Drop / Paste</span>
+                        <span className="text-[10px] text-dim">Tap to browse or capture · drag/drop supported</span>
                         <input
                           id="reference-image"
                           ref={fileInputRef}
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
-                          onChange={(event) => {
-                            const file = event.target.files?.[0] || null;
-                            setReferenceFile(file);
-                            setSelectedReferenceAssetPath(null);
-                            setReferencePreview(file ? URL.createObjectURL(file) : null);
-                            if (file) {
-                              const compatible = modelsForKind.find(
-                                (candidate) =>
-                                  candidate.ready &&
-                                  (kind === "video"
-                                    ? candidate.capabilities.imageToVideo
-                                    : candidate.capabilities.referenceImage)
-                              );
-                              if (compatible) {
-                                setModelId(compatible.id);
-                                setMessage({
-                                  type: "info",
-                                  text: `Switched to ${compatible.label}, which accepts reference images.`,
-                                });
-                              } else {
-                                setMessage({
-                                  type: "error",
-                                  text: "No configured image model currently accepts reference images. Your upload is preserved; configure a compatible image-editing provider to continue.",
-                                });
-                              }
-                            }
-                          }}
+                          capture="environment"
+                          onChange={(event) => selectReferenceFile(event.target.files?.[0] || null)}
                           className="hidden"
                         />
                       </label>
@@ -943,6 +943,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                   rows={7}
                   placeholder="Write your idea here…\n\nSubject · environment · visual style · lighting · lens or camera · composition · mood · motion"
                   className="field mt-4 min-h-[190px] resize-y rounded-2xl border border-white/10 bg-[#090e17]/70 p-4 text-sm leading-7 placeholder:text-white/30 focus:border-cyan/40 focus:ring-2 focus:ring-cyan/10 sm:min-h-[220px]"
+                  onPaste={(event) => { const imageItem = Array.from(event.clipboardData.items).find((item) => item.type.startsWith("image/")); const imageFile = imageItem?.getAsFile(); if (imageFile) { event.preventDefault(); selectReferenceFile(imageFile); } }}
                 />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1265,14 +1266,14 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       </section>
 
       {confirmOpen && (
-        <dialog open onKeyDown={(event) => { if (event.key === "Escape") setConfirmOpen(false); }} className="generation-review fixed inset-0 z-[120] m-0 flex h-full w-full items-center justify-center border-0 bg-black/70 p-4 backdrop-blur-md">
-          <section role="dialog" aria-modal="true" aria-labelledby="generation-review-title" className="glass-strong w-full max-w-lg rounded-3xl p-5 shadow-2xl sm:p-7">
+        <dialog open aria-modal="true" aria-labelledby="generation-review-title" onKeyDown={(event) => { if (event.key === "Escape") setConfirmOpen(false); }} className="generation-review fixed inset-0 z-[120] m-0 flex h-full w-full items-center justify-center border-0 bg-black/70 p-4 backdrop-blur-md">
+          <section className="glass-strong w-full max-w-lg rounded-3xl p-5 shadow-2xl sm:p-7">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[9px] font-bold uppercase tracking-[.2em] text-lime">Review before submit</p>
                 <h2 id="generation-review-title" className="mt-1 font-display text-xl font-semibold text-white">Confirm generation</h2>
               </div>
-              <button type="button" onClick={() => setConfirmOpen(false)} className="btn-ghost !p-2" aria-label="Close review"><X size={16}/></button>
+              <button type="button" autoFocus onClick={() => setConfirmOpen(false)} className="btn-ghost !p-2" aria-label="Close review"><X size={16}/></button>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <div className="rounded-xl border border-line bg-white/[.025] p-3"><p className="text-[9px] uppercase tracking-wider text-dim">Mode</p><p className="mt-1 text-sm font-medium text-white">{isVideo ? "Video" : "Image"}</p></div>
