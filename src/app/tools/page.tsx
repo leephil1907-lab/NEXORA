@@ -21,6 +21,7 @@ const TOOL_ICONS: Record<string, typeof ImageIcon> = {
   "poster-studio": PanelsTopLeft,
   "text-to-video": Clapperboard,
   "image-to-video": Clapperboard,
+  "outfit-studio": Shirt,
 };
 
 export default function ToolsPage() {
