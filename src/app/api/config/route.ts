@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { AppConfig } from "@/lib/generations/types";
-import { publicCatalog, getModel, providerReady, qwenImageConfigured, wanConfigured } from "@/lib/providers";
+import { publicCatalog, getModel, providerReady, qwenImageConfigured, qwenNsfwConfigured, wanConfigured } from "@/lib/providers";
 import { imageCreditCost, videoCreditBase, maxUploadMb } from "@/lib/generations/pricing";
 import { omegaConfigured } from "@/lib/providers/omega";
 import { grokConfigured } from "@/lib/providers/grok";
@@ -46,6 +46,7 @@ export async function GET() {
       grok: grokConfigured(),
       qwen: qwenChatConfigured(),
       qwenImage: qwenImageConfigured(),
+      qwenNsfw: qwenNsfwConfigured(),
       wanVideo: wanConfigured(),
       omega: omegaConfigured(),
       venice: Boolean(process.env.VENICE_API_KEY),
