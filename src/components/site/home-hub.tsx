@@ -226,6 +226,37 @@ export function HomeHub() {
           <div className="mt-5"><ToolCardGrid tools={cards} /></div>
         </section>
 
+        <section className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-line bg-panel/70 px-5 py-4 text-[11px] font-medium text-muted">
+          <span>Credit-based pricing</span><span className="text-violet-400">•</span><span>Failed jobs refunded</span><span className="text-violet-400">•</span><span>18+ only</span><span className="text-violet-400">•</span><span>Secure generation</span>
+        </section>
+
+        <section className="mt-12">
+          <p className="eyebrow">Simple workflow</p>
+          <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">From idea to finished visual.</h2>
+          <div className="mt-5 grid gap-3 md:grid-cols-3">
+            {[["01","Choose a tool","Select image or video generation."],["02","Describe your idea","Write a prompt or start from a template."],["03","Generate and download","Track progress, review the result, and save or export it."]].map(([n,title,desc]) => <div key={n} className="rounded-2xl border border-line bg-panel p-5"><span className="font-display text-sm font-bold text-violet-400">{n}</span><h3 className="mt-3 text-sm font-semibold text-white">{title}</h3><p className="mt-1.5 text-xs leading-relaxed text-muted">{desc}</p></div>)}
+          </div>
+        </section>
+
+        <section className="mt-12 rounded-[1.75rem] border border-line bg-panel p-6 sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div><p className="eyebrow">Transparent credits</p><h2 className="mt-2 font-display text-2xl font-bold text-white">Simple credit-based pricing</h2><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">Pricing is being finalized while payment processing and generation rates are verified. NEXORA will show the exact credit estimate before each generation.</p></div>
+            <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1.5 text-[10px] font-semibold text-amber-300">Pricing coming soon</span>
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {[["Starter pack","For trying the studio"],["Creator pack","For regular creative work"],["Studio pack","For higher-volume projects"]].map(([name,desc]) => <div key={name} className="rounded-xl border border-line bg-black/15 p-4"><h3 className="text-sm font-semibold text-white">{name}</h3><p className="mt-1 text-xs text-muted">{desc}</p><p className="mt-3 text-xs font-semibold text-violet-300">Details coming soon</p></div>)}
+          </div>
+          <p className="mt-4 text-xs text-muted">Failed generations are automatically refunded according to the job status. No unconfirmed prices or credit rates are displayed.</p>
+          <Link href="/pricing" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-400/30 px-4 text-xs font-semibold text-white transition hover:bg-violet-400/10">View pricing details <ArrowRight size={13}/></Link>
+        </section>
+
+        <section className="mt-12">
+          <p className="eyebrow">Questions</p><h2 className="mt-2 font-display text-2xl font-bold text-white">Before you create.</h2>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {[["How does pricing work?","Generation uses credits. The exact estimate is shown before you submit a job; pack prices will appear once payment rates are confirmed."],["What happens if a job fails?","Credits reserved for a failed generation are returned automatically."],["Can I use my own images?","Yes. Image editing and image-to-video workflows accept reference uploads. Only upload material you have rights and permission to use."],["Who can use NEXORA?","NEXORA is restricted to adults aged 18 and over. A signed server-side confirmation is required before protected features are available."]].map(([q,a]) => <div key={q} className="rounded-xl border border-line bg-panel p-4"><h3 className="text-sm font-semibold text-white">{q}</h3><p className="mt-2 text-xs leading-relaxed text-muted">{a}</p></div>)}
+          </div>
+        </section>
+
         <section className="mt-10 grid gap-4 md:grid-cols-3">
           {[
             { href: "/characters", label: "Characters", detail: "Manage reusable character references.", icon: Sparkles },
