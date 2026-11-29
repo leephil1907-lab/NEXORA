@@ -25,6 +25,7 @@ function extractCompletion(raw: string): GradioCompletion {
     if (!value || value === "[DONE]") continue;
     try {
       const parsed = JSON.parse(value) as GradioCompletion;
+      if (Array.isArray(parsed)) return { msg: "process_completed", data: parsed };
       if (parsed && typeof parsed === "object") return parsed;
     } catch {
       // Ignore non-JSON keep-alive frames and inspect the preceding event.
@@ -40,6 +41,8 @@ function resultUrl(event: GradioCompletion): string | undefined {
   if (first && typeof first === "object") {
     const file = first as GradioFile;
     if (file.url && /^https:\/\//i.test(file.url)) return file.url;
+    if (file.url?.startsWith("/")) return `${baseUrl()}${file.url}`;
+    if (file.path) return `${baseUrl()}/gradio_api/file=${encodeURIComponent(file.path)}`;
   }
   return undefined;
 }
