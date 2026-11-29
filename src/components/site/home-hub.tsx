@@ -141,7 +141,7 @@ export function HomeHub() {
   return (
     <>
       <main className="mx-auto w-full max-w-[1480px] px-4 pb-28 pt-6 sm:px-6 lg:px-8">
-        <section className="relative overflow-hidden rounded-[2rem] border border-line bg-[#101827]">
+        <section className="relative overflow-hidden rounded-[2rem] border border-line bg-[#121217]">
           <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full bg-lime/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-32 right-1/3 h-72 w-72 rounded-full bg-cyan/10 blur-3xl" />
           <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:p-12">
@@ -149,7 +149,7 @@ export function HomeHub() {
               <p className="inline-flex items-center gap-2 rounded-full border border-lime/25 bg-lime/10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.2em] text-lime">
                 <Sparkles size={12} /> AI image & video studio — 18+
               </p>
-              <h1 className="mt-5 max-w-3xl font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-[3.6rem]">
+              <h1 className="mt-5 max-w-3xl font-display text-[2.15rem] font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-[3.6rem]">
                 Create cinematic images and videos from a single idea.
                 
               </h1>
