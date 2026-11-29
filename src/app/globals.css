@@ -5,20 +5,20 @@
 :root {
   color-scheme: dark;
   /* Midnight atelier: deep violet-black, champagne gold, iris violet, soft teal. */
-  --bg: #0a0913;
-  --bg-2: #100d1e;
-  --panel: rgba(30, 24, 52, .5);
-  --panel-2: rgba(40, 32, 66, .6);
-  --line: rgba(214, 198, 246, .15);
-  --line-strong: rgba(224, 212, 252, .26);
-  --text: #f6f3fc;
-  --muted: #b3a8cf;
-  --dim: #7f7599;
-  --lime: #e8c285;
-  --green: #7fd1c0;
-  --cyan: #a78bfa;
-  --grad: linear-gradient(115deg, #f0ce8e 0%, #c9a2e8 48%, #9d8cff 100%);
-  --grad-text: linear-gradient(110deg, #f6dca8 0%, #e0b8f2 52%, #b3a4ff 100%);
+  --bg: #08080b;
+  --bg-2: #121217;
+  --panel: rgba(23, 23, 30, .88);
+  --panel-2: rgba(28, 28, 37, .94);
+  --line: rgba(255, 255, 255, .09);
+  --line-strong: rgba(255, 255, 255, .16);
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --dim: #71717a;
+  --lime: #7c5cff;
+  --green: #22c55e;
+  --cyan: #22d3ee;
+  --grad: linear-gradient(115deg, #7c5cff 0%, #6d4df5 100%);
+  --grad-text: linear-gradient(110deg, #b8a7ff 0%, #8b75ff 55%, #7c5cff 100%);
   --font-display: var(--font-space-grotesk), "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-manrope), "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 }
@@ -27,9 +27,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 body {
   margin: 0; min-height: 100vh;
   background:
-    radial-gradient(ellipse at 12% -10%, rgba(167, 139, 250, .15), transparent 38%),
-    radial-gradient(ellipse at 90% 4%, rgba(233, 196, 124, .09), transparent 34%),
-    radial-gradient(ellipse at 50% 100%, rgba(127, 209, 192, .06), transparent 48%), var(--bg);
+    radial-gradient(ellipse at 12% -10%, rgba(124, 92, 255, .14), transparent 38%),
+    radial-gradient(ellipse at 90% 4%, rgba(124, 92, 255, .055), transparent 34%),
+    radial-gradient(ellipse at 50% 100%, rgba(34, 211, 238, .035), transparent 48%), var(--bg);
   color: var(--text); font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden;
 }
@@ -134,6 +134,7 @@ img, video { max-width: 100%; display: block; }
 }
 @media (max-width: 640px) {
   .glass, .glass-strong { border-radius: 18px; }
+  body { padding-bottom: 68px; }
 }
 
 

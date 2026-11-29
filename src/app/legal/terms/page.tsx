@@ -18,14 +18,14 @@ const sections: LegalSection[] = [
     heading: "2. Your account",
     paragraphs: [
       "Access requires an account secured by passwordless email sign-in. You are responsible for keeping access to your email account and for all activity that occurs under your NEXORA account.",
-      "NEXORA is an adults-only service. You must be at least 18 years old to create or use an account. Before entering the studio, you must submit a date of birth for server-side age calculation and confirm that it is accurate. The current flow records the confirmation timestamp and method, not the date of birth; it is a self-declaration and may be supplemented by independent age-assurance checks. Accounts are personal and may not be shared or resold."
+      "NEXORA is an adults-only service. You must be at least 18 years old to create or use an account. Before entering protected areas of the studio, you must explicitly confirm that you are at least 18 and agree to follow the content rules. The confirmation is issued as a signed, time-limited, HTTP-only server cookie. This is a self-declaration, not identity-document verification, and may be supplemented by independent age-assurance checks. Accounts are personal and may not be shared or resold."
     ]
   },
   {
     heading: "3. Credits and payments",
     paragraphs: [
-      "Generation consumes credits: one credit per still image and ten credits per video, reserved before the job is submitted to the provider. If a generation fails, the reserved credits are refunded automatically to your account.",
-      "Credit packs are one-time purchases processed by Stripe. Credits do not expire. Prices and pack contents are displayed before checkout and confirmed by Stripe at payment time."
+      "Generation consumes credits at the rate shown in the generation workflow before you submit a job. Credits are reserved before the job is submitted to the provider. If a generation fails, the reserved credits are refunded automatically to your account.",
+      "Self-serve credit purchases are not currently enabled on this deployment. The service does not accept customer payments at this time. If credit purchases are enabled in a future release, the currency, pack contents, payment processor and final price will be shown before checkout and these terms will be updated before payment is accepted."
     ]
   },
   {
@@ -61,7 +61,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of service"
-      updated="November 27, 2026"
+      updated="November 29, 2026"
       intro="These terms govern your use of NEXORA. They are written to be read — plain language, no traps. By using the studio you agree to everything below."
       sections={sections}
     />

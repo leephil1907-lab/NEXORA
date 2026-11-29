@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight, Clapperboard, Image as ImageIcon, Layers, Search, Sparkles,
 } from "lucide-react";
@@ -21,6 +21,10 @@ const TILES: Record<TemplateCategory, string> = {
   Fitness: "linear-gradient(135deg, rgba(74,222,128,.16), rgba(15,23,42,.6))",
   Fantasy: "linear-gradient(135deg, rgba(129,140,248,.16), rgba(15,23,42,.6))",
   Product: "linear-gradient(135deg, rgba(148,163,184,.16), rgba(15,23,42,.6))",
+  Portrait: "linear-gradient(135deg, rgba(124,92,255,.22), rgba(15,15,25,.7))",
+  Landscape: "linear-gradient(135deg, rgba(34,211,238,.18), rgba(15,15,25,.7))",
+  Anime: "linear-gradient(135deg, rgba(236,72,153,.16), rgba(15,15,25,.7))",
+  Editorial: "linear-gradient(135deg, rgba(168,85,247,.18), rgba(15,15,25,.7))",
 };
 
 function TemplateCard({ template, index }: { template: TemplatePreset; index: number }) {
@@ -67,6 +71,11 @@ function TemplateCard({ template, index }: { template: TemplatePreset; index: nu
 export function TemplatesClient() {
   const [category, setCategory] = useState<"All" | TemplateCategory>("All");
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("category");
+    if (requested && (TEMPLATE_CATEGORIES as string[]).includes(requested)) setCategory(requested as TemplateCategory);
+  }, []);
 
   const filtered = useMemo(
     () =>
