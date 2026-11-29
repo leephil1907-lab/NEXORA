@@ -174,7 +174,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       setMessage({ type: "error", text: "Qwen Image 2.1 Pro accepts up to 10 reference images per generation." });
       return;
     }
-    const invalid = selected.find((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > config.maxUploadMb * 1024 * 1024);
+    const invalid = selected.find((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > Math.min(config.maxUploadMb, 10) * 1024 * 1024);
     if (invalid) {
       setMessage({ type: "error", text: !["image/jpeg", "image/png", "image/webp"].includes(invalid.type) ? "Use JPEG, PNG, or WebP reference images." : `${invalid.name} exceeds the ${config.maxUploadMb}MB upload limit.` });
       return;
@@ -993,7 +993,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       </label>
                       {multiReferenceFiles.length > 0 && <button type="button" onClick={clearMultiReferences} className="btn-ghost !px-3">Clear</button>}
                     </div>
-                    <p className="text-[10px] text-dim">JPEG / PNG / WebP · up to {config.maxUploadMb}MB each · non-explicit editing only</p>
+                    <p className="text-[10px] text-dim">JPEG / PNG / WebP · up to {Math.min(config.maxUploadMb, 10)}MB each · non-explicit editing only</p>
                   </div>
                 )}
 
