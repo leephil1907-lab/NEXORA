@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ShieldAlert } from "lucide-react";
 
-const AGE_KEY = "nexora-age-gate-v3";
-const AGE_COOKIE = "nexora_age_ok";
+const AGE_KEY = "nexora-age-gate-v4";
+const AGE_COOKIE = "nexora_age_ok_v4";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 type AgeGateRecord = { over18: true; respect: true; confirmedAt: string };
