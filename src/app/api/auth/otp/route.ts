@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { hasValidAgeCookie } from "@/lib/server/age-cookie";
 import { clientIp, rateLimit, tooManyResponse } from "@/lib/server/rate-limit";
+import { isSameOriginRequest, publicRequestOrigin } from "@/lib/server/origin";
 
 export const runtime = "nodejs";
 
@@ -10,15 +11,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ code: "AGE_VERIFICATION_REQUIRED", error: "Confirm that you are 18 or older before creating an account or signing in." }, { status: 403 });
   }
 
-  const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== new URL(request.url).origin) {
-        return NextResponse.json({ error: "Cross-origin authentication requests are not accepted." }, { status: 403 });
-      }
-    } catch {
-      return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
-    }
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Cross-origin authentication requests are not accepted." }, { status: 403 });
   }
 
   const ipLimit = rateLimit("auth:otp", clientIp(request), 8, 60_000);
@@ -32,10 +26,7 @@ export async function POST(request: Request) {
 
   const next = typeof body?.next === "string" && body.next.startsWith("/") && !body.next.startsWith("//")
     ? body.next : "/studio";
-  const requestOrigin = new URL(request.url).origin;
-  const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
-  const redirectOrigin = configuredOrigin && new URL(configuredOrigin).origin === configuredOrigin
-    ? configuredOrigin : requestOrigin;
+  const redirectOrigin = publicRequestOrigin(request);
 
   try {
     const supabase = await createClient();
