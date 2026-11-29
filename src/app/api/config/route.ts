@@ -56,6 +56,7 @@ export async function GET() {
       grok: grokConfigured(),
       qwen: qwenChatConfigured(),
       qwenImage: qwenImageConfigured(),
+      qwenNsfw: qwenNsfwConfigured(),
       wanVideo: wanConfigured(),
       omega: omegaConfigured(),
       venice: Boolean(process.env.VENICE_API_KEY),
