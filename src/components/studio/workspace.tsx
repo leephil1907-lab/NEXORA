@@ -99,6 +99,9 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   const [mode] = useState<"standard">("standard");
   const [camera, setCamera] = useState("static");
   const [sensitive, setSensitive] = useState(false);
+  const [nsfwLoraStrength, setNsfwLoraStrength] = useState(1);
+  const [nsfwSteps, setNsfwSteps] = useState(30);
+  const [nsfwSeed, setNsfwSeed] = useState(-1);
   const [sensitiveConsent, setSensitiveConsent] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
@@ -224,9 +227,11 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     if (currentModel.resolutions.length > 0 && !currentModel.resolutions.includes(resolution)) {
       setResolution(currentModel.resolutions[0]);
     }
-  }, [currentModel, duration, resolution]);
+    if (currentModel?.provider === "qwen-nsfw-lora" && !["1:1", "16:9", "9:16"].includes(aspect)) setAspect("1:1");
+  }, [currentModel, duration, resolution, aspect]);
 
   const caps = currentModel?.capabilities;
+  const isNsfwModel = currentModel?.provider === "qwen-nsfw-lora";
   const isVideo = kind === "video";
   const pendingHistoryIds = useMemo(
     () => jobs
@@ -441,7 +446,8 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       cameraMovement: camera,
       guidance: 5,
       audio: Boolean(caps?.audio && audio),
-      sensitive,
+      sensitive: sensitive || isNsfwModel,
+      ...(isNsfwModel ? { nsfwLoraStrength, nsfwSteps, nsfwSeed } : {}),
     };
   }
 
@@ -450,6 +456,10 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
     setMessage(null);
     if (!currentModel) {
       setMessage({ type: "error", text: "The generation engine for this tool is not ready. Check the configured provider connection and try again." });
+      return;
+    }
+    if (isNsfwModel && !sensitiveConsent) {
+      setGateOpen(true);
       return;
     }
     if (!consentAuth || !consentNoMinors) {
@@ -1132,7 +1142,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                 <div className="mt-5">
                   <p className="mb-2 text-xs font-semibold text-white/80">Aspect ratio</p>
                   <div className="flex flex-wrap gap-2">
-                    {(currentModel?.provider === "gemini-video" ? ["16:9", "9:16"] : ASPECTS).map((value) => (
+                    {(isNsfwModel ? ["1:1", "16:9", "9:16"] : currentModel?.provider === "gemini-video" ? ["16:9", "9:16"] : ASPECTS).map((value) => (
                       <button
                         key={value}
                         type="button"
@@ -1177,6 +1187,27 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                   </p>
                 </label>
 
+                {isNsfwModel && (
+                  <div className="mt-6 space-y-4 rounded-2xl border border-rose/20 bg-rose/[.045] p-4">
+                    <div>
+                      <p className="text-xs font-semibold text-white/90">Qwen LoRA controls</p>
+                      <p className="mt-1 text-[10px] leading-relaxed text-muted">Fictional adult text-to-image. This Space does not accept reference images or create video.</p>
+                    </div>
+                    <label className="block">
+                      <span className="mb-2 flex justify-between text-[10px] text-white/75"><span>LoRA strength</span><span>{nsfwLoraStrength.toFixed(2)}</span></span>
+                      <input aria-label="LoRA strength" type="range" min="0" max="1.5" step="0.05" value={nsfwLoraStrength} onChange={(event) => setNsfwLoraStrength(Number(event.target.value))} className="w-full accent-rose" />
+                    </label>
+                    <label className="block">
+                      <span className="mb-2 flex justify-between text-[10px] text-white/75"><span>Inference steps</span><span>{nsfwSteps}</span></span>
+                      <input aria-label="Inference steps" type="range" min="10" max="40" step="1" value={nsfwSteps} onChange={(event) => setNsfwSteps(Number(event.target.value))} className="w-full accent-rose" />
+                    </label>
+                    <label className="block">
+                      <span className="mb-2 block text-[10px] text-white/75">Seed (-1 = random)</span>
+                      <input aria-label="Generation seed" type="number" min="-1" max="2147483647" value={nsfwSeed} onChange={(event) => setNsfwSeed(Math.max(-1, Math.min(2147483647, Number.parseInt(event.target.value || "-1", 10))))} className="field w-full" />
+                    </label>
+                  </div>
+                )}
+
                 {/* Audio + sensitive */}
                 <div className="mt-6 space-y-3">
                   <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-white/[0.02] px-4 py-3">
@@ -1215,15 +1246,15 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       <div>
                         <p className="text-xs font-semibold text-white/85">Sensitive content · 18+</p>
                         <p className="text-[9px] text-dim">
-                          {config.sensitiveEnabled ? "Requires the consent gate on every run" : "Disabled on this deployment"}
+                          {isNsfwModel ? "Required for this adult-only model" : config.sensitiveEnabled ? "Requires the consent gate on every run" : "Disabled on this deployment"}
                         </p>
                       </div>
                     </div>
                     <button
                       type="button"
                       role="switch"
-                      aria-checked={sensitive}
-                      disabled={!config.sensitiveEnabled}
+                      aria-checked={sensitive || isNsfwModel}
+                      disabled={!config.sensitiveEnabled || isNsfwModel}
                       onClick={() => {
                         if (sensitive) {
                           setSensitive(false);
@@ -1235,13 +1266,13 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
                       }}
                       className={cn(
                         "relative h-6 w-11 rounded-full transition-colors duration-200",
-                        sensitive ? "bg-rose" : "bg-white/12",
-                        !config.sensitiveEnabled && "cursor-not-allowed opacity-40"
+                        sensitive || isNsfwModel ? "bg-rose" : "bg-white/12",
+                        (!config.sensitiveEnabled || isNsfwModel) && "cursor-not-allowed opacity-40"
                       )}
                     >
                       <span className={cn(
                         "absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-200",
-                        sensitive ? "translate-x-[22px]" : "translate-x-0.5"
+                        sensitive || isNsfwModel ? "translate-x-[22px]" : "translate-x-0.5"
                       )} />
                     </button>
                   </div>
