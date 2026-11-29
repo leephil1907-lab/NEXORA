@@ -48,12 +48,20 @@ function resultUrl(event: GradioCompletion): string | undefined {
 }
 
 async function readEvent(eventId: string): Promise<ProviderJob> {
-  const response = await fetch(
-    `${baseUrl()}/gradio_api/call/generate/${encodeURIComponent(eventId)}`,
-    { cache: "no-store", signal: AbortSignal.timeout(120_000) }
-  );
-  const raw = await response.text();
-  if (!response.ok) throw new Error(`Qwen NSFW Space polling failed (HTTP ${response.status}).`);
+  let raw: string;
+  try {
+    const response = await fetch(
+      `${baseUrl()}/gradio_api/call/generate/${encodeURIComponent(eventId)}`,
+      { cache: "no-store", signal: AbortSignal.timeout(7_500) }
+    );
+    raw = await response.text();
+    if (!response.ok) throw new Error(`Qwen NSFW Space polling failed (HTTP ${response.status}).`);
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      return { providerJobId: `qwen-nsfw:${eventId}`, status: "processing" };
+    }
+    throw error;
+  }
   const event = extractCompletion(raw);
   if (event.msg === "process_completed" || event.output?.data) {
     if (event.output?.error || event.error) {
