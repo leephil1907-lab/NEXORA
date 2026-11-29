@@ -4,172 +4,115 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/logo";
-import { LayoutGrid, Layers, ListChecks, MessageSquareText, Sparkles, UserRound, Bot, Workflow, KeyRound, ChevronDown, CreditCard, Images, LogOut, UserCircle2 } from "lucide-react";
+import { LayoutGrid, Layers, ListChecks, MessageSquareText, Sparkles, UserRound, Bot, Workflow, KeyRound, ChevronDown, CreditCard, Images, LogOut, UserCircle2, Menu, X, Clapperboard } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 import { AuthModal, openAuthModal } from "@/components/site/auth-modal";
 
 const LINKS = [
   { href: "/tools", label: "Explore", icon: LayoutGrid },
   { href: "/templates", label: "Templates", icon: Layers },
-  { href: "/cases", label: "Cases", icon: Workflow },
-  { href: "/workflows", label: "Flows", icon: Workflow },
+  { href: "/studio", label: "Studio", icon: Clapperboard },
+  { href: "/workflows", label: "Workflows", icon: Workflow },
+  { href: "/tasks", label: "Creations", icon: ListChecks },
+  { href: "/chat", label: "Assistant", icon: MessageSquareText },
   { href: "/characters", label: "Characters", icon: Bot },
   { href: "/api-access", label: "API", icon: KeyRound },
-  { href: "/tasks", label: "Tasks", icon: ListChecks },
-  { href: "/chat", label: "Chat", icon: MessageSquareText },
-  { href: "/profile", label: "Profile", icon: UserRound },
 ];
 
-/** Tool-first header — the reference sites' navigation flow. */
 export function Navbar() {
   const pathname = usePathname();
   const [account, setAccount] = useState<{ name: string; email: string } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
-    const supabase = (() => {
-      try {
-        return createClient();
-      } catch {
-        return null;
-      }
-    })();
-    if (!supabase) return;
+    let supabase: ReturnType<typeof createClient> | null = null;
+    try { supabase = createClient(); } catch { return; }
     const toAccount = (user: { email?: string; user_metadata?: Record<string, unknown> } | null) =>
-      user
-        ? {
-            name: String(user.user_metadata?.name || user.email?.split("@")[0] || "Creator"),
-            email: user.email ?? "",
-          }
-        : null;
-    void supabase.auth.getUser().then(({ data }) => {
-      if (!cancelled) setAccount(toAccount(data.user));
-    });
+      user ? { name: String(user.user_metadata?.name || user.email?.split("@")[0] || "Creator"), email: user.email ?? "" } : null;
+    void supabase.auth.getUser().then(({ data }) => { if (!cancelled) setAccount(toAccount(data.user)); });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!cancelled) setAccount(toAccount(session?.user ?? null));
     });
-    return () => {
-      cancelled = true;
-      sub.subscription.unsubscribe();
-    };
+    return () => { cancelled = true; sub.subscription.unsubscribe(); };
   }, []);
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => { setMenuOpen(false); setMobileOpen(false); }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [menuOpen]);
 
   async function signOut() {
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-    } catch {
-      /* still clear local state */
-    }
+    try { const supabase = createClient(); await supabase.auth.signOut(); } catch { /* local UI still resets */ }
     setAccount(null);
     setMenuOpen(false);
     window.location.href = "/";
   }
-  return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink">
-      <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-5 py-3.5">
-        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-xl" aria-label="NEXORA home">
-          <Logo />
-        </Link>
-        <span className="rounded-full border border-rose/30 bg-rose/10 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.14em] text-rose">
-          18+
-        </span>
-        <nav className="flex flex-1 items-center gap-1 overflow-x-auto scrollbar-none" aria-label="Main">
-          {LINKS.map((link) => {
-            const active = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors duration-200 ${
-                  active ? "bg-white/[0.07] text-white" : "text-muted hover:bg-white/[0.04] hover:text-white"
-                }`}
-              >
-                <link.icon size={13} className={active ? "text-lime" : "text-dim"} />
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <Link
-          href="/credits"
-          className="btn-primary hidden shrink-0 items-center gap-1.5 !px-4 !py-2 text-xs sm:inline-flex"
-        >
-          <Sparkles size={12} /> Credits
-        </Link>
-        <Link href="/studio" className="btn-secondary hidden shrink-0 !px-4 !py-2 text-xs lg:inline-flex">
-          Studio
-        </Link>
 
-        {account ? (
-          <div className="relative shrink-0" ref={menuRef}>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="flex items-center gap-2 rounded-xl border border-line bg-white/[0.03] px-2.5 py-1.5 text-xs font-semibold text-white/85 transition-colors hover:border-white/15"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-            >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-lime/80 to-cyan/70 text-[10px] font-bold text-ink">
-                {account.name.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="hidden max-w-[90px] truncate sm:inline">{account.name}</span>
-              <ChevronDown size={12} className={`text-dim transition-transform ${menuOpen ? "rotate-180" : ""}`} />
-            </button>
-            {menuOpen && (
-              <>
-                <button type="button" aria-label="Close menu" className="fixed inset-0 z-40 cursor-default" onClick={() => setMenuOpen(false)} />
-                <div className="glass-strong absolute right-0 top-[calc(100%+8px)] z-50 w-56 rounded-2xl border border-white/10 p-1.5" role="menu">
-                  <div className="px-3 py-2.5">
-                    <p className="truncate text-xs font-semibold text-white">{account.name}</p>
-                    <p className="truncate text-[10px] text-dim">{account.email}</p>
-                  </div>
-                  <div className="mx-2 mb-1.5 border-t border-line" />
-                  {[
-                    { href: "/profile", label: "Profile", icon: UserCircle2 },
-                    { href: "/credits", label: "Purchases & credits", icon: CreditCard },
-                    { href: "/studio", label: "My creations", icon: Images },
-                  ].map((row) => (
-                    <Link
-                      key={row.href}
-                      href={row.href}
-                      role="menuitem"
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white"
-                    >
-                      <row.icon size={14} className="text-lime" />
-                      {row.label}
-                    </Link>
-                  ))}
-                  <div className="mx-2 my-1.5 border-t border-line" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={signOut}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-rose/90 transition-colors hover:bg-rose/10"
-                  >
-                    <LogOut size={14} />
-                    Sign out
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={openAuthModal}
-            className="btn-secondary hidden shrink-0 items-center gap-1.5 !px-4 !py-2 text-xs sm:inline-flex"
-          >
-            <UserRound size={12} /> Sign in
-          </button>
-        )}
-        <AuthModal />
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const navLink = (link: (typeof LINKS)[number], mobile = false) => {
+    const active = isActive(link.href);
+    return (
+      <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined}
+        className={mobile
+          ? "flex min-h-12 items-center gap-3 rounded-xl border border-white/[.06] px-3.5 text-sm font-semibold " + (active ? "border-lime/25 bg-lime/10 text-white" : "bg-white/[.02] text-muted hover:bg-white/[.06] hover:text-white")
+          : "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-[11px] font-semibold transition-colors " + (active ? "bg-white/[.08] text-white" : "text-muted hover:bg-white/[.05] hover:text-white")}>
+        <link.icon size={14} className={active ? "text-lime" : "text-dim"} />{link.label}
+      </Link>
+    );
+  };
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-line bg-[#0d0b18]/95 shadow-[0_8px_30px_rgba(0,0,0,.14)] backdrop-blur-2xl">
+      <div className="mx-auto flex min-h-[68px] max-w-[1440px] items-center gap-3 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="NEXORA home"><Logo /></Link>
+        <span className="hidden rounded-full border border-rose/30 bg-rose/10 px-2 py-1 text-[9px] font-bold tracking-wider text-rose sm:inline-flex">18+</span>
+        <nav className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none xl:flex" aria-label="Primary navigation">
+          {LINKS.map((link) => navLink(link))}
+        </nav>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Link href="/credits" className="hidden h-9 items-center gap-1.5 rounded-xl border border-lime/25 bg-lime/10 px-3 text-[11px] font-bold text-lime transition hover:bg-lime/15 sm:inline-flex">
+            <Sparkles size={13}/> Credits
+          </Link>
+          {account ? (
+            <div className="relative" ref={menuRef}>
+              <button type="button" onClick={() => setMenuOpen(v => !v)} aria-haspopup="menu" aria-expanded={menuOpen}
+                className="flex h-9 items-center gap-2 rounded-xl border border-line bg-white/[.04] px-2.5 text-xs font-semibold text-white hover:border-white/20">
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-lime to-cyan text-[10px] font-extrabold text-ink">{account.name.slice(0,1).toUpperCase()}</span>
+                <span className="hidden max-w-[100px] truncate sm:inline">{account.name}</span><ChevronDown size={12} className="text-dim"/>
+              </button>
+              {menuOpen && <div className="glass-strong absolute right-0 top-[calc(100%+10px)] z-[70] w-60 rounded-2xl border border-white/10 p-2 shadow-2xl" role="menu">
+                <div className="px-3 py-2"><p className="truncate text-xs font-bold text-white">{account.name}</p><p className="truncate text-[10px] text-dim">{account.email}</p></div>
+                <div className="my-1 border-t border-line"/>
+                {[{href:"/profile",label:"Account profile",icon:UserCircle2},{href:"/studio/library",label:"My library",icon:Images},{href:"/credits",label:"Credits & billing",icon:CreditCard}].map(item => <Link key={item.href} href={item.href} role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs text-white/80 hover:bg-white/[.06]"><item.icon size={14} className="text-lime"/>{item.label}</Link>)}
+                <div className="my-1 border-t border-line"/>
+                <button type="button" role="menuitem" onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs text-rose hover:bg-rose/10"><LogOut size={14}/>Sign out</button>
+              </div>}
+            </div>
+          ) : <button type="button" onClick={openAuthModal} className="hidden h-9 items-center gap-1.5 rounded-xl border border-line px-3 text-[11px] font-semibold text-white hover:bg-white/[.06] sm:inline-flex"><UserRound size={13}/> Sign in</button>}
+          <button type="button" onClick={() => setMobileOpen(v => !v)} aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen}
+            className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-white/[.04] text-white hover:bg-white/[.08] xl:hidden">{mobileOpen ? <X size={17}/> : <Menu size={17}/>}</button>
+        </div>
+        <AuthModal/>
       </div>
+      {mobileOpen && <div className="border-t border-line bg-[#0d0b18] px-4 pb-5 pt-4 shadow-2xl xl:hidden">
+        <div className="mx-auto max-w-[1440px]">
+          <div className="mb-3 flex items-center justify-between"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-dim">Navigate NEXORA</p><span className="rounded-full border border-rose/30 bg-rose/10 px-2 py-1 text-[9px] font-bold text-rose">18+ PLATFORM</span></div>
+          <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Mobile navigation">{LINKS.map(link => navLink(link,true))}</nav>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Link href="/credits" className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-lime/25 bg-lime/10 text-xs font-bold text-lime"><Sparkles size={14}/> Credits & plans</Link>
+            {account ? <Link href="/profile" className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white/[.03] text-xs font-semibold text-white"><UserRound size={14}/> My account</Link> : <button type="button" onClick={() => { setMobileOpen(false); openAuthModal(); }} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white/[.03] text-xs font-semibold text-white"><UserRound size={14}/> Sign in / Join</button>}
+          </div>
+        </div>
+      </div>}
     </header>
   );
 }

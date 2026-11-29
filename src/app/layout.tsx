@@ -7,14 +7,14 @@ import { AgeGate } from "@/components/site/age-gate";
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap" });
 
-export const metadata: Metadata = {
+export const metadata: Metadata = {\n  metadataBase: new URL("https://nexora-9qjy.onrender.com"),\n  alternates: { canonical: "/" },
   title: {
     default: "NEXORA — Image & Video Studio",
     template: "%s · NEXORA"
   },
   description:
     "NEXORA is a cloud image and video creation studio for photorealistic imagery and cinematic motion. Real model inference, auditable jobs, private libraries and transparent credit accounting.",
-  applicationName: "NEXORA",
+  applicationName: "NEXORA",\n  category: "technology",\n  creator: "NEXORA",\n  publisher: "NEXORA",\n  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   keywords: ["AI image generation", "AI video generation", "image to video", "Grok 4.7", "Qwen4-Max", "Qwen Image 3.0 Pro", "Wan 3.0", "photorealistic", "cinematic", "generative media"],
   openGraph: {
     title: "NEXORA — Image & Video Studio",
