@@ -19,18 +19,6 @@ const cap = (partial: Partial<ModelCapabilities>): ModelCapabilities => ({
 /** Only real provider-backed media models are listed here. */
 export const MODEL_CATALOG: ModelEntry[] = [
   {
-    id: "qwen-image-2.1-nsfw-lora",
-    label: "Qwen Image 2.1 · Adult LoRA",
-    modality: "image",
-    provider: "qwen-nsfw-lora",
-    endpointModelId: "qwen-image-2.1-nsfw-lora",
-    source: "Hugging Face Space · Qwen Image NSFW LoRA",
-    tagline: "Fictional adult text-to-image generation with adjustable LoRA strength and steps.",
-    durations: [0],
-    resolutions: ["720p"],
-    capabilities: cap({ directResolution: true, directAspect: true }),
-  },
-  {
     id: "qwen-image-3.0-pro",
     label: "Qwen Image 3.0 Pro",
     modality: "image",
@@ -53,6 +41,18 @@ export const MODEL_CATALOG: ModelEntry[] = [
     durations: [5, 10, 15, 20, 25, 30],
     resolutions: ["480p", "720p", "1080p"],
     capabilities: cap({ textToVideo: true, imageToVideo: true, referenceImage: true, startEndFrame: true, audio: true, directDuration: true, directResolution: true, directAspect: true }),
+  },
+  {
+    id: "qwen-image-2.1-nsfw-lora",
+    label: "Qwen Image 2.1 · Adult LoRA",
+    modality: "image",
+    provider: "qwen-nsfw-lora",
+    endpointModelId: "qwen-image-2.1-nsfw-lora",
+    source: "Hugging Face Space · Qwen Image NSFW LoRA",
+    tagline: "Fictional adult text-to-image generation with adjustable LoRA strength and steps.",
+    durations: [0],
+    resolutions: ["720p"],
+    capabilities: cap({ directResolution: true, directAspect: true }),
   },
 ];
 
