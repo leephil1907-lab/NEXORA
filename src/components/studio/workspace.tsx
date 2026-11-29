@@ -1267,7 +1267,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
 
       {confirmOpen && (
         <dialog open aria-modal="true" aria-labelledby="generation-review-title" onKeyDown={(event) => { if (event.key === "Escape") setConfirmOpen(false); }} className="generation-review fixed inset-0 z-[120] m-0 flex h-full w-full items-center justify-center border-0 bg-black/70 p-4 backdrop-blur-md">
-          <section className="glass-strong w-full max-w-lg rounded-3xl p-5 shadow-2xl sm:p-7">
+          <section className="glass-strong max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl p-5 shadow-2xl sm:p-7">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[9px] font-bold uppercase tracking-[.2em] text-lime">Review before submit</p>
