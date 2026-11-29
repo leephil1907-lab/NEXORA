@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Workspace } from "@/components/studio/workspace";
+import { Navbar } from "@/components/site/navbar";
+import { Footer } from "@/components/site/footer";
 import { TOOLS, getTool } from "@/lib/tools/registry";
 
 export function generateStaticParams() {
@@ -28,6 +30,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   if (!tool) notFound();
 
   return (
+    <>
+    <Navbar />
     <Suspense
       fallback={
         <main className="flex min-h-screen items-center justify-center text-sm text-muted">
@@ -37,5 +41,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
     >
       <Workspace view="create" tool={tool} />
     </Suspense>
+    <Footer />
+    </>
   );
 }
