@@ -100,6 +100,9 @@ export async function POST(request: Request) {
   if (model.modality !== kind) {
     return NextResponse.json({ error: `Model ${model.label} produces ${model.modality}, not ${kind}.` }, { status: 400 });
   }
+  if (model.provider === "qwen-nsfw-lora" && !settings.sensitive) {
+    return NextResponse.json({ code: "SENSITIVE_CONSENT_REQUIRED", error: "The Qwen adult model requires NEXORA's 18+ consent gate." }, { status: 428 });
+  }
   if (kind === "video" && model.capabilities.directDuration && !model.durations.includes(settings.durationSeconds)) {
     return NextResponse.json({ error: `${model.label} does not support ${settings.durationSeconds}s clips.` }, { status: 400 });
   }
