@@ -18,7 +18,7 @@ const CREATE_ITEMS = [
   { href: "/tools/text-to-video", title: "Text-to-Video", description: "Create video from a prompt", icon: Clapperboard },
   { href: "/tools/image-to-video", title: "Image-to-Video", description: "Animate a photo or image", icon: Play },
 ];
-const TEMPLATE_ITEMS = ["Cinematic", "Fashion", "Glamour", "Romance", "Fitness", "Fantasy", "Product"];
+const TEMPLATE_ITEMS = ["Cinematic", "Portrait", "Fashion", "Product", "Landscape", "Anime", "Editorial", "Glamour", "Romance", "Fitness", "Fantasy"];
 const PRIMARY_LINKS = [
   { href: "/templates", label: "Templates" },
   { href: "/pricing", label: "Pricing" },
