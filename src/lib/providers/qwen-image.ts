@@ -68,14 +68,15 @@ export const qwenImageProvider: GenerationProvider = {
       return { providerJobId: `qwen-image-task:${taskId}`, status: "processing" };
     }
 
-    // Official OpenAI Images-compatible endpoint supports reference-image editing.
+    // Official Qwen Images-compatible endpoint supports one or multiple reference images.
+    const referenceImages = args.imageUrls?.length ? args.imageUrls : [args.imageUrl];
     const response = await fetch(`${compatRoot()}/images/generations`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: model.endpointModelId || "qwen-image-3.0-pro",
         prompt: args.prompt,
-        image: args.imageUrl,
+        image: referenceImages.length > 1 ? referenceImages : referenceImages[0],
         n: 1,
         size: sizeFor(args.settings.aspectRatio, args.settings.resolution === "1080p").replace("*", "x"),
         prompt_extend: true,
