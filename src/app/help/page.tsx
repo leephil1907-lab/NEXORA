@@ -25,6 +25,6 @@ export default function HelpPage() {
     <div className="mt-8 grid gap-3 sm:grid-cols-2">{topics.map(item => <Link key={item.href} href={item.href} className="rounded-2xl border border-line bg-panel p-5 transition hover:border-lime/30">
       <item.icon size={19} className="text-lime" /><h2 className="mt-4 text-sm font-semibold text-white">{item.title}</h2><p className="mt-2 text-xs leading-6 text-muted">{item.detail}</p><span className="mt-4 inline-block text-[11px] font-semibold text-lime">Open guide →</span>
     </Link>)}</div>
-    <p className="mt-8 rounded-2xl border border-line bg-panel p-5 text-xs leading-6 text-muted">For account-specific issues, include the generation job ID and contact the NEXORA operator through the support channel provided with your account. Do not send passwords, API keys or private credentials.</p>
+    <p className="mt-8 rounded-2xl border border-line bg-panel p-5 text-xs leading-6 text-muted">For account-specific issues, keep the generation job ID and relevant error details. A direct support contact and operator information will be published here once those details are configured. Do not send passwords, API keys or private credentials.</p>
   </main><Footer /></>;
 }
