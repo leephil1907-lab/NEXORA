@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Check, ShieldAlert } from "lucide-react";
 
+const PUBLIC_INFORMATION_PATHS = new Set(["/legal/terms", "/legal/privacy", "/acceptable-use", "/refund-policy", "/help"]);
+
 export function AgeGate() {
+  const pathname = usePathname();
   const [ready, setReady] = useState(false);
   const [show, setShow] = useState(true);
   const [over18, setOver18] = useState(false);
@@ -14,7 +18,13 @@ export function AgeGate() {
   const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
+    if (PUBLIC_INFORMATION_PATHS.has(pathname)) {
+      setShow(false);
+      setReady(true);
+      return;
+    }
     let active = true;
+    setReady(false);
     fetch("/api/age-verification", { cache: "no-store", credentials: "same-origin" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Secure age confirmation is unavailable.");
@@ -24,7 +34,7 @@ export function AgeGate() {
       .catch(() => { if (active) setShow(true); })
       .finally(() => { if (active) setReady(true); });
     return () => { active = false; };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!show) return;
