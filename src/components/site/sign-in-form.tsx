@@ -48,15 +48,21 @@ export function SignInForm() {
     if (!supabase) return;
     setBusy(true);
     setError("");
-    const { error: otpError } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: {
-        emailRedirectTo: `${(process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, "")}/auth/callback?next=${encodeURIComponent(next)}`
-      }
-    });
-    setBusy(false);
-    if (otpError) setError(otpError.message);
-    else setSent(true);
+    try {
+      const response = await fetch("/api/auth/otp", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), next }),
+      });
+      const data = await response.json().catch(() => ({})) as { error?: string; sent?: boolean };
+      if (!response.ok || data.sent !== true) throw new Error(data.error || "Could not send the sign-in link.");
+      setSent(true);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not send the sign-in link.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
