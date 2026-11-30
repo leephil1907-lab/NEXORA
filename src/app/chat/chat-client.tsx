@@ -104,6 +104,15 @@ export function ChatClient({ initialPrompt = "", initialCharacterId = "" }: { in
 
   return (
     <main className="mx-auto grid w-full max-w-[1400px] flex-1 gap-6 px-5 py-8 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <header className="lg:col-span-2">
+        <p className="text-[10px] font-bold uppercase tracking-[.22em] text-lime">Creative assistant</p>
+        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          Think it through <span className="gradient-text">before you generate.</span>
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-muted">
+          Plan a shot list, sharpen a prompt or explore a direction with the connected hosted model. Chat does not consume generation credits.
+        </p>
+      </header>
       {/* ------------------------------- sidebar ------------------------------ */}
       <aside className="space-y-5">
         <div className="rounded-2xl border border-line bg-panel p-5">
@@ -134,7 +143,7 @@ export function ChatClient({ initialPrompt = "", initialCharacterId = "" }: { in
             </li>
           </ul>
           <p className="mt-3 border-t border-line pt-3 text-[10px] leading-relaxed text-dim">
-            Messages use Gemini first when configured, with only the connected hosted fallbacks shown above.
+            Messages route to the connected hosted reasoning provider; only the fallbacks configured on this deployment are listed above.
           </p>
         </div>
 

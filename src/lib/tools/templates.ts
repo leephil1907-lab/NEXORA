@@ -252,6 +252,116 @@ export const TEMPLATES: TemplatePreset[] = [
     prompt:
       "Fresh skincare product surrounded by water splashes and flower petals, clean bright studio lighting, commercial freshness aesthetic, crisp droplets",
   },
+  {
+    id: "night-drive-reflections",
+    name: "Night Drive Reflections",
+    category: "Cinematic",
+    kind: "video",
+    tool: "text-to-video",
+    prompt:
+      "Slow tracking shot alongside a car at night, wet road mirroring neon signage, light streaks across the bodywork, shallow depth of field, moody teal and amber grade",
+  },
+  {
+    id: "market-at-midnight",
+    name: "Market at Midnight",
+    category: "Cinematic",
+    kind: "video",
+    tool: "video-audio-studio",
+    prompt:
+      "A neon night market in the rain, sizzling food stalls, overlapping voices and distant traffic, handheld tracking shot, warm string lights against cool shadows",
+    badge: "New",
+  },
+  {
+    id: "coastal-dawn-soundscape",
+    name: "Coastal Dawn Soundscape",
+    category: "Landscape",
+    kind: "video",
+    tool: "video-audio-studio",
+    prompt:
+      "Ocean cliffs at first light with rolling waves, gulls and a soft wind bed, gentle camera drift, natural sound design matched to the motion",
+    badge: "New",
+  },
+  {
+    id: "alpine-sunrise",
+    name: "Alpine Sunrise",
+    category: "Landscape",
+    kind: "image",
+    tool: "text-to-image",
+    prompt:
+      "Layered alpine ridges at sunrise, low mist in the valleys, warm rim light on the peaks, long lens compression, restrained natural color grade",
+  },
+  {
+    id: "frozen-lake-stillness",
+    name: "Frozen Lake Stillness",
+    category: "Landscape",
+    kind: "image",
+    tool: "text-to-image",
+    prompt:
+      "A frozen lake with cracked ice patterns in the foreground, distant pine treeline, flat overcast light, muted cyan palette, ultra-clean detail",
+  },
+  {
+    id: "neon-mecha-pilot",
+    name: "Neon Mecha Pilot",
+    category: "Anime",
+    kind: "image",
+    tool: "text-to-image",
+    prompt:
+      "Original anime key visual of a mecha pilot in a hangar, volumetric floodlights, reflective floor, detailed mechanical panels, dramatic low angle",
+  },
+  {
+    id: "monochrome-tailoring",
+    name: "Monochrome Tailoring",
+    category: "Editorial",
+    kind: "image",
+    tool: "text-to-image",
+    prompt:
+      "Black and white editorial fashion portrait, sculptural tailoring, hard single-source light casting precise shadows, seamless studio sweep, fine fabric grain",
+  },
+  {
+    id: "perfume-light-study",
+    name: "Perfume Light Study",
+    category: "Product",
+    kind: "image",
+    tool: "text-to-image",
+    prompt:
+      "Luxury perfume bottle on polished stone, caustic light patterns through glass, deep shadow falloff, controlled specular highlights, premium campaign framing",
+  },
+  {
+    id: "floating-library",
+    name: "The Floating Library",
+    category: "Fantasy",
+    kind: "image",
+    tool: "text-to-image",
+    prompt:
+      "A vast library floating above clouds, suspended walkways and hanging books, shafts of volumetric light, intricate architectural detail, painterly concept art",
+  },
+  {
+    id: "knitwear-studio",
+    name: "Knitwear Studio",
+    category: "Fashion",
+    kind: "image",
+    tool: "text-to-image",
+    prompt:
+      "Studio fashion story focused on oversized knitwear, soft diffused key light, visible yarn texture, neutral backdrop, calm editorial styling",
+  },
+  {
+    id: "emerald-evening",
+    name: "Emerald Evening",
+    category: "Glamour",
+    kind: "image",
+    tool: "text-to-image",
+    prompt:
+      "Evening glamour portrait with emerald satin and fine jewelry, low-key lighting with a soft beauty key, deep shadows, elegant composed expression",
+  },
+  {
+    id: "trail-runner-dawn",
+    name: "Trail Runner at Dawn",
+    category: "Fitness",
+    kind: "video",
+    tool: "image-to-video",
+    prompt:
+      "Trail runner moving through morning mist, natural stride, low sun flare through trees, handheld follow motion, crisp fabric and dust detail",
+  },
 ];
 
 export function getTemplate(id: string): TemplatePreset | undefined {
