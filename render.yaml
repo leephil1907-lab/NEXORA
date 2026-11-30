@@ -15,6 +15,8 @@ services:
         value: 20.19.0
       - key: NEXT_PUBLIC_APP_URL
         sync: false
+      - key: NEXORA_AGE_COOKIE_SECRET
+        sync: false
       - key: NEXT_PUBLIC_SUPABASE_URL
         sync: false
       - key: NEXT_PUBLIC_SUPABASE_ANON_KEY

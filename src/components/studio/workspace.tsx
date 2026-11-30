@@ -249,9 +249,12 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
       const preferred = tool?.preferredModelId
         ? modelsForKind.find((m) => m.id === tool?.preferredModelId)
         : undefined;
-      const workflowModel = workflow === "image-to-video" || workflow === "video-audio"
-        ? modelsForKind.find((m) => m.capabilities.imageToVideo)
-        : workflow === "text-to-video"
+      const workflowModel = workflow === "video-audio"
+        ? modelsForKind.find((m) => m.capabilities.audio && m.capabilities.textToVideo)
+          ?? modelsForKind.find((m) => m.capabilities.audio)
+        : workflow === "image-to-video"
+          ? modelsForKind.find((m) => m.capabilities.imageToVideo)
+          : workflow === "text-to-video"
           ? modelsForKind.find((m) => m.capabilities.textToVideo)
           : workflow === "image-edit" || workflow === "pose"
             ? modelsForKind.find((m) => m.id === "qwen-image-2.1-pro-edit") ?? modelsForKind.find((m) => m.capabilities.referenceImage)

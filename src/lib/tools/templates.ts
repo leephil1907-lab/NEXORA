@@ -54,6 +54,16 @@ export const TEMPLATES: TemplatePreset[] = [
     badge: "Hot",
   },
   {
+    id: "rain-cafe-ambience",
+    name: "Rain Café Ambience",
+    category: "Cinematic",
+    kind: "video",
+    tool: "video-audio-studio",
+    prompt:
+      "A cozy café interior on a rainy afternoon, soft jazz and quiet conversation, rain against the windows, slow dolly-in, warm natural light",
+    badge: "New",
+  },
+  {
     id: "golden-hour-desert",
     name: "Golden Hour Desert",
     category: "Cinematic",

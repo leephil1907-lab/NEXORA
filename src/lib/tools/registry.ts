@@ -10,7 +10,7 @@ export type ToolEntry = {
   name: string;
   category: ToolCategory;
   kind: "image" | "video";
-  workflow: "text-to-image" | "image-edit" | "text-to-video" | "image-to-video" | "video-extension";
+  workflow: "text-to-image" | "image-edit" | "text-to-video" | "image-to-video" | "video-audio" | "video-extension";
   desc: string;
   tag: string;
   badge?: "New" | "Pro" | "Hot" | "Long video";
@@ -172,6 +172,20 @@ export const TOOLS: ToolEntry[] = [
     needsReference: true,
     steps: ["Upload or choose a start frame", "Describe the motion", "Generate", "Preview and download"],
     promptTemplate: "Animate the reference image into a natural, cinematic shot. Preserve the subject, styling and scene identity. Motion: ",
+  },
+  {
+    slug: "video-audio-studio",
+    name: "Video & Audio Studio",
+    category: "Video",
+    kind: "video",
+    workflow: "video-audio",
+    desc: "Generate a cinematic clip with synchronized native audio — ambience, effects and sound design in one pass with Wan 3.0.",
+    tag: "Native sound",
+    badge: "New",
+    needsReference: false,
+    steps: ["Describe the scene and its sound", "Set duration and format", "Generate with audio", "Preview and download"],
+    promptTemplate: "A cinematic scene with natural synchronized sound design. Establish what is seen and what is heard — ambience, movement and the featured sounds. Scene: ",
+    preferredModelId: "wan3.0-video",
   },
 ];
 
