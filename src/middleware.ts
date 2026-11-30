@@ -28,7 +28,13 @@ async function validAgeCookie(token: string | undefined): Promise<boolean> {
   }
 }
 
+/** Static files (template previews, icons) must never be redirected: the age
+ * gate would also break the Next image optimizer's internal fetch of them. */
+const STATIC_ASSET = /\.(?:avif|css|gif|ico|jpe?g|js|json|map|png|svg|txt|webp|woff2?)$/i;
+
 export async function middleware(request: NextRequest) {
+  if (STATIC_ASSET.test(request.nextUrl.pathname)) return NextResponse.next();
+
   const token = request.cookies.get(COOKIE_NAME)?.value;
   if (await validAgeCookie(token)) return NextResponse.next();
 
