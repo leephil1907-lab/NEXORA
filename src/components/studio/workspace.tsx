@@ -240,7 +240,7 @@ export function Workspace({ view = "create", tool }: { view?: "create" | "librar
   );
   const currentModel: CatalogModelPublic | undefined = useMemo(
     () => modelsForKind.find((m) => m.id === modelId) ?? modelsForKind[0],
-    [config.models, modelId, modelsForKind]
+    [modelId, modelsForKind]
   );
 
   useEffect(() => {

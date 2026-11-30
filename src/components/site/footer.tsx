@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
-import { ArrowUpRight, Image, Video, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Image as ImageIcon, Video, ShieldCheck } from "lucide-react";
 
 const groups = [
   { title: "Create", links: [{href:"/studio",label:"Creative studio"},{href:"/tools",label:"Explore tools"},{href:"/templates",label:"Templates"},{href:"/workflows",label:"Workflows"}] },
@@ -18,7 +18,7 @@ export function Footer() {
             <Link href="/" className="inline-flex items-center" aria-label="NEXORA home"><Logo/></Link>
             <p className="mt-4 text-xs leading-6 text-muted">A focused creative workspace for image generation, visual editing and cinematic video. Build, refine and organize your work in one place.</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/20 bg-lime/[.07] px-3 py-1.5 text-[10px] font-semibold text-lime"><Image size={12}/> Image tools</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/20 bg-lime/[.07] px-3 py-1.5 text-[10px] font-semibold text-lime"><ImageIcon size={12}/> Image tools</span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan/20 bg-cyan/[.07] px-3 py-1.5 text-[10px] font-semibold text-cyan"><Video size={12}/> Video tools</span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[.03] px-3 py-1.5 text-[10px] font-semibold text-muted"><ShieldCheck size={12}/> 18+ access</span>
             </div>

@@ -78,6 +78,7 @@ export function Navbar() {
                 {CREATE_ITEMS.map(item => <Link key={item.href} href={item.href} className="group flex gap-3 rounded-xl p-3 transition hover:bg-white/[.06]"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-300"><item.icon size={16}/></span><span><span className="block text-xs font-semibold text-white">{item.title}</span><span className="mt-1 block text-[10px] leading-relaxed text-zinc-400">{item.description}</span></span></Link>)}
               </div>}
             </div>
+            <Link href="/tools" aria-current={active("/tools") ? "page" : undefined} className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition ${active("/tools") ? "bg-white/[.08] text-white" : "text-zinc-300 hover:bg-white/[.05] hover:text-white"}`}>Tools</Link>
             <div className="relative">{menuButton("templates","Templates",Layers)}
               {openMenu === "templates" && <div className="absolute left-0 top-[calc(100%+12px)] z-[80] w-56 rounded-2xl border border-white/10 bg-[#15151d] p-2 shadow-2xl">
                 <Link href="/templates" className="flex min-h-10 items-center justify-between rounded-xl px-3 text-xs font-semibold text-white hover:bg-white/[.06]">All templates <ArrowUpRight size={13}/></Link>
@@ -104,7 +105,7 @@ export function Navbar() {
         {mobileOpen && <div className="border-t border-white/[.08] bg-[#101016] px-4 py-4 shadow-2xl lg:hidden">
           <nav className="mx-auto grid max-w-3xl grid-cols-2 gap-2" aria-label="Mobile navigation">
             {CREATE_ITEMS.map(item => <Link key={item.href} href={item.href} className="flex min-h-12 items-center gap-2 rounded-xl border border-white/[.08] bg-white/[.025] px-3 text-xs font-semibold text-white"><item.icon size={15} className="text-violet-300"/>{item.title}</Link>)}
-            {[{href:"/templates",label:"All templates"},{href:"/pricing",label:"Pricing"},{href:"/jobs",label:"My jobs"},{href:"/help",label:"Help center"},{href:"/credits",label:"Credits"},{href:"/profile",label:"Account"}].map(item => <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-xl border border-white/[.08] px-3 text-xs text-zinc-300">{item.label}</Link>)}
+            {[{href:"/tools",label:"All tools"},{href:"/templates",label:"All templates"},{href:"/workflows",label:"Workflows"},{href:"/pricing",label:"Pricing"},{href:"/jobs",label:"My jobs"},{href:"/characters",label:"Characters"},{href:"/credits",label:"Credits"},{href:"/help",label:"Help center"},{href:"/profile",label:"Account"}].map(item => <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-xl border border-white/[.08] px-3 text-xs text-zinc-300">{item.label}</Link>)}
           </nav>
           {!account && <button type="button" onClick={() => {setMobileOpen(false);openAuthModal();}} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-violet-600 text-xs font-semibold text-white">Sign in / Create account</button>}
         </div>}

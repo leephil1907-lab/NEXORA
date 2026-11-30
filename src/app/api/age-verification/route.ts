@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAgeCookieToken, AGE_COOKIE_NAME, ageCookieOptions, hasValidAgeCookie } from "@/lib/server/age-cookie";
 import { clientIp, rateLimit, tooManyResponse } from "@/lib/server/rate-limit";
-import { isSameOriginRequest, publicRequestOrigin } from "@/lib/server/origin";
+import { isSameOriginRequest, isSecureRequest, publicRequestOrigin } from "@/lib/server/origin";
 
 export const runtime = "nodejs";
 
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     response.cookies.set(
       AGE_COOKIE_NAME,
       createAgeCookieToken(),
-      ageCookieOptions(new URL(request.url).protocol === "https:")
+      ageCookieOptions(isSecureRequest(request))
     );
     return response;
   } catch {
