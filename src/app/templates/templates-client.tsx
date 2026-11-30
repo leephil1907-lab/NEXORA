@@ -1,14 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowUpRight, Clapperboard, Image as ImageIcon, Layers, Search, Sparkles,
+  ArrowUpRight, Clapperboard, Image as ImageIcon, Layers, Play, Search, Sparkles,
 } from "lucide-react";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
 import {
   TEMPLATE_CATEGORIES,
   TEMPLATES,
+  templatePreview,
   type TemplateCategory,
   type TemplatePreset,
 } from "@/lib/tools/templates";
@@ -29,30 +31,46 @@ const TILES: Record<TemplateCategory, string> = {
 
 function TemplateCard({ template, index }: { template: TemplatePreset; index: number }) {
   const Icon = template.kind === "video" ? Clapperboard : ImageIcon;
+  const preview = templatePreview(template);
   return (
     <StaggerItem>
       <Link
         href={`/tools/${template.tool}?prompt=${encodeURIComponent(template.prompt)}`}
         className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel transition-colors duration-200 hover:border-lime/35"
       >
-        <div
-          className="relative flex h-32 items-center justify-center overflow-hidden"
-          style={{ background: TILES[template.category] }}
-        >
-          <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-lime">
-            <Icon size={20} />
-          </span>
-          <span className="absolute left-3 top-3 rounded-full border border-white/10 bg-ink/70 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-white/80">
+        <div className="relative aspect-[16/9] overflow-hidden bg-ink">
+          <div className="absolute inset-0" style={{ background: TILES[template.category] }} />
+          {preview && (
+            <Image
+              src={preview}
+              alt={`${template.name} sample preview`}
+              fill
+              sizes="(min-width: 1280px) 25vw, (min-width: 640px) 33vw, 100vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            />
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent" />
+          <span className="absolute left-3 top-3 rounded-full border border-white/10 bg-ink/70 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-white/80 backdrop-blur-sm">
             {template.category}
           </span>
           {template.badge && (
-            <span className="absolute right-3 top-3 rounded-full border border-lime/25 bg-lime/15 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-lime">
+            <span className="absolute right-3 top-3 rounded-full border border-lime/25 bg-lime/15 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-lime backdrop-blur-sm">
               {template.badge}
             </span>
           )}
-          <span className="absolute bottom-2 right-3 text-[8px] font-semibold uppercase tracking-[0.14em] text-white/35">
+          <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-full border border-white/10 bg-ink/70 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-white/85 backdrop-blur-sm">
+            <Icon size={9} /> {template.kind === "video" ? "Video" : "Image"}
+          </span>
+          <span className="absolute bottom-2.5 right-3 text-[8px] font-semibold uppercase tracking-[0.14em] text-white/45">
             #{String(index + 1).padStart(2, "0")}
           </span>
+          {template.kind === "video" && (
+            <span className="pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              <span className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-ink/60 text-white backdrop-blur-sm">
+                <Play size={14} />
+              </span>
+            </span>
+          )}
         </div>
         <div className="flex flex-1 flex-col p-4">
           <h3 className="text-[13px] font-semibold text-white">{template.name}</h3>

@@ -364,6 +364,52 @@ export const TEMPLATES: TemplatePreset[] = [
   },
 ];
 
+/**
+ * Generated sample previews shipped in public/templates. One per preset, so a
+ * template never shows the same picture as its neighbour in the gallery.
+ */
+export const TEMPLATE_PREVIEWS: Record<string, string> = {
+  "neon-rain-alley": "/templates/neon-rain-alley.jpg",
+  "rain-cafe-ambience": "/templates/rain-cafe-ambience.jpg",
+  "golden-hour-desert": "/templates/golden-hour-desert.jpg",
+  "rooftop-skyline": "/templates/rooftop-skyline.jpg",
+  "editorial-color-block": "/templates/editorial-color-block.jpg",
+  "runway-motion": "/templates/runway-motion.jpg",
+  "street-style": "/templates/street-style.jpg",
+  "golden-glamour": "/templates/golden-glamour.jpg",
+  "velvet-studio": "/templates/velvet-studio.jpg",
+  "pier-sunset": "/templates/pier-sunset.jpg",
+  "candlelit-dinner": "/templates/candlelit-dinner.jpg",
+  "rainy-window": "/templates/rainy-window.jpg",
+  "gym-hero": "/templates/gym-hero.jpg",
+  "sprint-slowmo": "/templates/sprint-slowmo.jpg",
+  "forest-spirit": "/templates/forest-spirit.jpg",
+  "dragon-ridge": "/templates/dragon-ridge.jpg",
+  "luxury-watch": "/templates/luxury-watch.jpg",
+  "sneaker-launch": "/templates/sneaker-launch.jpg",
+  "studio-portrait": "/templates/studio-portrait.jpg",
+  "coastal-landscape": "/templates/coastal-landscape.jpg",
+  "anime-key-visual": "/templates/anime-key-visual.jpg",
+  "editorial-cover": "/templates/editorial-cover.jpg",
+  "skincare-bloom": "/templates/skincare-bloom.jpg",
+  "night-drive-reflections": "/templates/night-drive-reflections.jpg",
+  "market-at-midnight": "/templates/market-at-midnight.jpg",
+  "coastal-dawn-soundscape": "/templates/coastal-dawn-soundscape.jpg",
+  "alpine-sunrise": "/templates/alpine-sunrise.jpg",
+  "frozen-lake-stillness": "/templates/frozen-lake-stillness.jpg",
+  "neon-mecha-pilot": "/templates/neon-mecha-pilot.jpg",
+  "monochrome-tailoring": "/templates/monochrome-tailoring.jpg",
+  "perfume-light-study": "/templates/perfume-light-study.jpg",
+  "floating-library": "/templates/floating-library.jpg",
+  "knitwear-studio": "/templates/knitwear-studio.jpg",
+  "emerald-evening": "/templates/emerald-evening.jpg",
+  "trail-runner-dawn": "/templates/trail-runner-dawn.jpg",
+};
+
+export function templatePreview(template: TemplatePreset): string | undefined {
+  return TEMPLATE_PREVIEWS[template.id];
+}
+
 export function getTemplate(id: string): TemplatePreset | undefined {
   return TEMPLATES.find((template) => template.id === id);
 }
