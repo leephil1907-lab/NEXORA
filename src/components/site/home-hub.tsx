@@ -83,9 +83,26 @@ function ToolTile({ tool }: { tool: ToolCard }) {
   );
 }
 
+/** Featured order on the hub. Anything not listed keeps its registry order after these. */
+const FEATURED_ORDER = [
+  "video-audio-studio",
+  "text-to-image",
+  "image-editor",
+  "text-to-video",
+  "image-to-video",
+  "product-photography",
+];
+
 export function HomeHub() {
   const [category, setCategory] = useState<"All" | "Images" | "Video">("All");
-  const visibleTools = TOOLS.filter((tool) => category === "All" || tool.category === category).slice(0, 6);
+  const rank = (slug: string) => {
+    const index = FEATURED_ORDER.indexOf(slug);
+    return index === -1 ? FEATURED_ORDER.length : index;
+  };
+  const visibleTools = TOOLS
+    .filter((tool) => category === "All" || tool.category === category)
+    .sort((a, b) => rank(a.slug) - rank(b.slug))
+    .slice(0, 6);
   const cards: ToolCard[] = visibleTools.map((tool) => ({
     slug: tool.slug,
     name: tool.name,
